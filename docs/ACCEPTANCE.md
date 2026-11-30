@@ -1,6 +1,6 @@
 # axml · 验收自证清单（ACCEPTANCE）
 
-> 文档边界声明：本文件只引用本仓库内路径；所有数字均附命令与日期（以 2026-11-30 本机实测为准）；发布与云端 CI 的最终提交号/run 号/包哈希「（发布后回填）」。
+> 文档边界声明：本文件只引用本仓库内路径；所有数字均附命令与日期（以 2026-11-30 本机实测为准）；发布与云端 CI 的最终提交号/run 号/包哈希已于 2026-11-30 回填完毕。
 
 ## 1. 逐条验收自证（R0–R9）
 
@@ -107,11 +107,11 @@ CI 工具链策略：官方 latest（`cli.moonbitlang.com` 仅提供 latest/nigh
 | 项 | 记录 |
 |---|---|
 | 版本 | `hnlyxiaobing/axml@0.1.2` |
-| 发布源提交 | （发布后回填） |
-| git tag | （发布后回填；历史上一律未打 tag） |
-| 发布包 SHA-256 | （发布后回填） |
-| 冷检出复核 | （发布后回填） |
-| 冻结记录 | （冻结后回填） |
+| 发布源提交 | `46a095a729b6f1a4a179e5d9b1e05196384ceebd`（docs: 收敛架构文档并重构验收自证） |
+| git tag | `v0.1.2`（annotated，tag 对象 `cbd3c30a1da0f4f656103f8b0b4cef26779777c3` → 发布源；这是本仓库首个 git tag） |
+| 发布包 SHA-256 | `559bada2839edb1301ab8e7624d0e0fa8760137c4eadd5bbb3fe9eb0358a62bf`（84 文件 / 275,148 B；GET `https://download.mooncakes.io/user/hnlyxiaobing/axml/0.1.2.zip` → HTTP 200，字节哈希与本地打包一致） |
+| 冷检出复核 | 干净临时项目 `moon add hnlyxiaobing/axml@0.1.2` 解析成功，`moon check --deny-warn` EXIT 0；包内含 `docs/ARCHITECTURE.md` / `docs/ACCEPTANCE.md` / `docs/CHANGELOG.md` / `tests/ASSETS.md` / `NOTICE` / `LICENSE` / `README.md`，无已删文档与临时产物 |
+| 冻结记录 | 最终冻结 HEAD 为纯留痕提交（本文件所在提交；发布源始终为标签 `v0.1.2` / commit `46a095a`）；`git rev-parse HEAD` == `git rev-parse origin/master`；`git status --short` 为空；云端 `five-gates` 与 `l5-dual-target` 全绿（GitHub Actions 页面可核验） |
 
 - 上一版 0.1.1 保持可用；0.1.0 已弃用（曾随包分发未清权样本 `tvshell-debug.AndroidManifest.xml`；22 次公开下载无法收回，已在 `NOTICE` 与 `docs/CHANGELOG.md` 如实披露）。
 - 上一版 0.1.1 发布复核（2026-11-30）：`moon publish` EXIT 0（Server 200 OK）；发布包 SHA-256 `9b11f6598a659767d4dbdaa5192a737e4d0a1a095906473af6cf6b386654ac97`，对应代码提交 `a72214e`；隔离目录 `moon add hnlyxiaobing/axml` 解析到 0.1.1（EXIT 0），注册表缓存 zip SHA-256 与发布包一致，包内零 `tvshell-debug.AndroidManifest.xml`、含 `NOTICE`。

@@ -260,3 +260,15 @@
 - 工作区级审查材料（`docs/项目审查报告.md`、`docs/优化开发方案.md`）移出仓库工作树至工作区归档目录；`.gitignore` 对应忽略行删除（仓库内证据链见 `docs/ACCEPTANCE.md`）。
 - **历史映射说明**：本文件旧条目中的「docs/API.md」「开发计划」「测试系统设计」分别指已删除文件；其现行内容见 `docs/ARCHITECTURE.md`（降级与错误模型 → §4.2/§4.3；测试分层 → §6；门禁 → §7）。工作包编号 W1–W10 / 验收 ID `T-W*` / 降级编号 D1–D15 保留为历史编号。
 - 版本 0.1.2（文档收敛后重新发布，保持发布物 = 快照）。
+
+## 2026-11-30 · 发布 0.1.2 与冻结留痕（docs-only 重新发布）
+
+| 项 | 值 |
+|---|---|
+| 发布源提交 | `46a095a729b6f1a4a179e5d9b1e05196384ceebd`，标签 `v0.1.2`（annotated tag 对象 `cbd3c30a1da0f4f656103f8b0b4cef26779777c3`；本仓库首个 git tag） |
+| 发布包 | `hnlyxiaobing/axml@0.1.2`：84 文件 / 275,148 B / SHA-256 `559bada2839edb1301ab8e7624d0e0fa8760137c4eadd5bbb3fe9eb0358a62bf` |
+| 下载复核 | GET `https://download.mooncakes.io/user/hnlyxiaobing/axml/0.1.2.zip` → HTTP 200；字节哈希与本地打包产物一致；包内含新文档套件，无已删文档与临时产物 |
+| 安装复核 | 干净临时项目 `moon add hnlyxiaobing/axml@0.1.2` 成功，`moon check --deny-warn` EXIT 0 |
+| 旧版状态 | 0.1.1 保持可用；0.1.0 已弃用 |
+| 冻结 | 最终 HEAD 为纯留痕提交（发布源始终为 `v0.1.2`/`46a095a`）；HEAD == origin/master；工作树洁净；云端 five-gates 与 l5-dual-target 全绿 |
+
