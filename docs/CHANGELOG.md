@@ -233,3 +233,12 @@
 - `.gitignore` 增：工作区审查材料（`docs/项目审查报告.md`、`docs/优化开发方案.md`）与 `.workbuddy/`——不入库、不随包发布（证据链内化于 `docs/ACCEPTANCE.md`）
 - `tools/genconfig/main.mbt` 格式化（`moon fmt` 仅此文件变更；重新生成验证确定性：fx-rich SHA-256 不变）
 - 新增 pub 声明：无；快照 diff：零变更；测试计数不变（171）
+
+## 2026-11-30 · 发布 0.1.1 与弃用 0.1.0（WS-5 收口）
+
+- `moon publish`：hnlyxiaobing/axml@0.1.1 已上架（Server 200 OK；发布前对解包副本重跑 `moon check` 通过）；发布包 86 文件，SHA-256 `9b11f6598a659767d4dbdaa5192a737e4d0a1a095906473af6cf6b386654ac97`，对应代码 commit `a72214e`
+- `moon deprecate hnlyxiaobing/axml --reason "0.1.0 shipped a test fixture of unverified provenance (removed in 0.1.1); use 0.1.1 or later. See NOTICE in the repository."`：0.1.0 已弃用（当前工具链为模块级弃用；先弃用后发布使 0.1.1 自动非弃用）
+- `moon view hnlyxiaobing/axml --versions` 实测：`0.1.1` 最新 + `0.1.0 (deprecated: …)`；冷检出 `moon add` 解析 0.1.1（EXIT 0），注册表缓存 zip SHA-256 与发布包一致，zip 内零 `tvshell-debug.AndroidManifest.xml`
+- 安装：`moon add hnlyxiaobing/axml`（库）；CLI 从源码 `moon run cmd/main --target native -- …`
+- 残余披露：0.1.0 已有 22 次公开下载，弃用无法收回；仓库未打 git tag（维护者另行决定）
+- 新增 pub 声明：无；快照 diff：零变更；测试计数不变（171）

@@ -31,10 +31,9 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26)
 
 ## 3. 云端 CI
 
-GitHub Actions run [`45996309990`](https://github.com/hnlyxiaobing/axml/actions/runs/45996309990)（commit `dd6ad7b`，2026-11-27，2026-11-30 经 `gh run view` 复核）：
-`five-gates` success ｜ `l5-dual-target` success。
+GitHub Actions run [`45996309990`](https://github.com/hnlyxiaobing/axml/actions/runs/45996309990)（commit `dd6ad7b`，2026-11-27，2026-11-30 经 `gh run view` 复核）：`five-gates` success ｜ `l5-dual-target` success（整改前基线）。
 
-本文件所在整改提交 push 后的新 run 编号：待登记（push 后补记本节）。
+整改后最终 HEAD：run [`46364988818`](https://github.com/hnlyxiaobing/axml/actions/runs/46364988818)（commit `a72214e`，2026-11-30）：`five-gates` success ｜ `l5-dual-target` success。该 commit 为发布物对应的代码提交；本文件发布/CI 回填提交仅文档变更（其自身 CI 结果见仓库 Actions 历史）。
 
 ## 4. 示例（冷检出可复现）
 
@@ -58,8 +57,10 @@ AT|1|application|http://schemas.android.com/apk/res/android|label|Fx 多维
 ## 5. 发布
 
 - 版本：`moon.mod` `version = "0.1.1"`；`moon.mod` 其余字段不变（API 快照零 diff）。
-- 本地打包核验（2026-11-30，`moon package`）：`_build/publish/hnlyxiaobing-axml-0.1.1.zip`，85 文件，SHA-256 `33a85027ed8cfb0731b9fd1045445bd8616b9912b38a761de6dde406a56193d3`（预发布采集；正式发布记录以发布后回填为准）；包内**无** `tvshell-debug.AndroidManifest.xml`；含 `NOTICE`、整改后 `README.mbt.md`。
-- 发布与弃用：`moon publish`（0.1.1）与 `moon deprecate hnlyxiaobing/axml`（当前工具链为模块级弃用，故须先弃用 0.1.0 再发布 0.1.1；已发布的新版本自动为非弃用）**有待用户显式授权**；授权执行后在本节回填日期、包 SHA-256 与弃用理由。0.1.0 已有 22 次公开下载，弃用无法收回，残余风险如实披露（见 `NOTICE` 与 `docs/CHANGELOG.md`）。
+- 发布记录（2026-11-30）：`moon publish` EXIT 0（Server status 200 OK，发布前对解包副本重跑 `moon check` 通过）；发布包 86 文件，SHA-256 `9b11f6598a659767d4dbdaa5192a737e4d0a1a095906473af6cf6b386654ac97`，对应代码 commit `a72214e`。
+- 冷检出复核（2026-11-30，隔离目录 `moon add hnlyxiaobing/axml`）：解析到 `0.1.1`（EXIT 0）；注册表缓存 zip `~/.moon/registry/cache/hnlyxiaobing/axml/0.1.1.zip` SHA-256 与发布包**完全一致**；zip 内零 `tvshell-debug.AndroidManifest.xml`；含 `NOTICE`。
+- 弃用记录（2026-11-30）：`moon deprecate hnlyxiaobing/axml --reason "0.1.0 shipped a test fixture of unverified provenance (removed in 0.1.1); use 0.1.1 or later. See NOTICE in the repository."` EXIT 0（当时已发布版本仅 0.1.0；当前工具链为模块级弃用，此后再发布的新版本自动为非弃用）。`moon view hnlyxiaobing/axml --versions` 实测：`0.1.1`（最新）+ `0.1.0 (deprecated: …)`。
+- 残余披露：0.1.0 已有 22 次公开下载，弃用无法收回；该事实在 `NOTICE` 与 `docs/CHANGELOG.md` 如实登记。仓库未打 git tag（保持现状；如需 tag 由维护者另行决定）。
 
 ## 6. 测试口径
 
