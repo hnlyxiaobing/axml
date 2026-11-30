@@ -1,0 +1,14 @@
+# 行尾规范化：文本文件一律 LF 入库与检出；二进制样本不做任何转换
+* text=auto eol=lf
+*.mbt text eol=lf
+*.mbti text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.mod text eol=lf
+*.pkg text eol=lf
+*.txt text eol=lf
+.githooks/pre-commit text eol=lf
+tests/cli-golden/*.txt text eol=lf
+tests/fixtures/*.xml binary
+tests/fixtures/*.arsc binary
+tests/fixtures/*.bin binary
