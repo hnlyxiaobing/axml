@@ -104,7 +104,29 @@ pub fn AxmlError::to_repr(Self) -> @debug.Repr
 
 零第三方依赖；`preferred_target = wasm`；Apache-2.0。
 
+### 4.1 安装
+
+- 作为库（MoonBit 包管理器）：在您的模块目录执行 `moon add hnlyxiaobing/axml`，随后在包内 `import` 使用；`moon add` 只安装库，**不会**安装 CLI 可执行文件。
+- 从源码运行 CLI：`git clone https://github.com/hnlyxiaobing/axml && cd axml`（需 MoonBit 工具链 `moonc >= 1.0.0-rc1`）；冷检出后首次构建会自动解析零依赖。
+
 ## 5. 命令行与验证
+
+**可复现示例**（2026-11-30 本机实跑；在仓库根目录执行）：
+
+```bash
+moon run cmd/main --target native -- dump tests/fixtures/fx-config.AndroidManifest.xml \
+  --resolve --arsc tests/fixtures/fx-config.resources.arsc --config zh
+```
+
+退出码 0，输出：
+
+```text
+EL|0||manifest
+EL|1||application
+AT|1|application|http://schemas.android.com/apk/res/android|label|Fx 多维
+```
+
+去掉 `--config zh` 时同一命令的 label 为 `Fx Multidex`（默认配置优先）。
 
 - `moon run cmd/main --target native -- dump <apk|axml> [--view ...] [--resolve] [--json]`；输出行 `EL|` `AT|` `SEM|` `POOL|` `STR|`（完整格式见 `tests/ASSETS.md` §3）。
 - CLI 契约自动化：L4 场景 E2E 由 `cmd/cli/cli_e2e_test.mbt` 在 `moon test` 原生承载（退出码 0/1/2 矩阵 + 记录行逐字节冻结 + APK 直读 + 用法错误），经公开入口 `cli_run` 断言；T-W3-4 命令矩阵字节冻结基线为 `tests/cli-golden/`（22 个场景基线文件，`cmd/cli/cli_golden_test.mbt` 逐字节比较）。

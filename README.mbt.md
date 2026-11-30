@@ -10,11 +10,18 @@
 
 ## 安装
 
+作为库（MoonBit 包管理器）：
+
 ```bash
 moon add hnlyxiaobing/axml
 ```
 
+`moon add` 后 `moon check` 会自动解析依赖；本包零第三方依赖，无额外安装步骤。
+注意：`moon add` 只安装库，**不会**安装命令行程序——CLI 需从源码运行（见下节）。
+
 ## 快速开始
+
+库调用示例（`moon add` 后可用；省略了 `main`）：
 
 ```mbt nocheck
 ///|
@@ -44,13 +51,35 @@ fn resolve_label(raw_axml : Bytes, raw_arsc : Bytes) -> Unit raise {
 
 ## 命令行
 
+需源码检出本仓库（`moon add` 仅安装库）；以下命令在仓库根目录执行，输出为 2026-11-30 本机实跑：
+
 ```bash
-axml-cli dump --view sem --resolve --arsc resources.arsc AndroidManifest.xml
-axml-cli dump --json --config zh-rCN-sw600dp AndroidManifest.xml
+moon run cmd/main --target native -- dump tests/fixtures/fx-config.AndroidManifest.xml \
+  --view sem --resolve --arsc tests/fixtures/fx-config.resources.arsc
 ```
+
+```text
+SEM|package|
+SEM|versionCode|
+SEM|versionName|
+SEM|minSdk|
+SEM|targetSdk|
+```
+
+```bash
+moon run cmd/main --target native -- dump tests/fixtures/fx-config.AndroidManifest.xml \
+  --json --resolve --config zh-rCN-sw600dp --arsc tests/fixtures/fx-config.resources.arsc
+```
+
+```json
+{"tool":"axml-cli","file":"tests/fixtures/fx-config.AndroidManifest.xml","view":"tree","nodes":[{"ns":"","name":"manifest","attributes":[],"children":[{"ns":"","name":"application","attributes":[{"ns":"http://schemas.android.com/apk/res/android","name":"label","value":"Fx 多维","value_type":"Reference"}],"children":[]}]}]}
+```
+
+`--config` 仅与 `--resolve` 同用；`--config` 命中 zh 配置时 `label` 取 `Fx 多维`。
 
 ## 链接
 
 - 完整说明（能力边界、公开 API、验证、风险）：仓库 `README.md`
 - 公开签名以 `pkg.generated.mbti` 为准
+- 归属与第三方声明：仓库 `NOTICE`
 - 许可：Apache-2.0

@@ -1,0 +1,30 @@
+axml — MoonBit implementation of Android binary XML (AXML) and resources.arsc parsing
+Copyright 2026 hnlyxiaobing
+
+Licensed under the Apache License, Version 2.0 (the "License").
+
+This product includes original MoonBit source code. It is not a port of
+apktool, jadx, or any other existing implementation.
+
+Format references (specification only; no source code copied):
+  - Android Open Source Project, frameworks/base,
+    libs/androidfw/include/androidfw/ResourceTypes.h and
+    libs/androidfw/LoadedArsc.cpp — Apache-2.0
+    https://android.googlesource.com/platform/frameworks/base/
+  - behaviours such as container-tolerant chunk skipping were informed by
+    apktool (https://apktool.org/, Apache-2.0) as reference only.
+
+Test fixtures (tests/fixtures/):
+  - framework-res.AndroidManifest.xml: extracted from AOSP framework-res.apk
+    (Android Open Source Project), Apache-2.0.
+  - base.* and fx-multidex.*: compiled by the official aapt2 toolchain from
+    synthetic manifests written for this repository.
+  - fx-config.* and fx-rich.*: generated deterministically by tools/genconfig.
+  - edge-arsc-*.bin: malformed derivatives of the files above, used for
+    negative tests.
+  All fixtures are released under Apache-2.0 together with this repository;
+  full SHA-256 provenance is recorded in tests/ASSETS.md.
+
+Version 0.1.0 (published 2026-11-19) is deprecated: it shipped a test fixture
+of unverified provenance (tvshell-debug.AndroidManifest.xml, removed from this
+repository). It will be replaced by version 0.1.1 for new installs.

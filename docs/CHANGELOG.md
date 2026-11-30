@@ -215,3 +215,11 @@
 - WS-6：`tools/check_fixtures` 扩至 `arsc_test.mbt`——原先 `arsc/` 前缀的 FIXTURE 标记不符解析口径，2 个内嵌块长期漏检；现双文件合并校验 + 同名块跨文件逐字节一致（fail-closed）。校验块计数 7 → 9
 - 复验：`moon test` wasm / native 各 171/171 + 3 `#skip`；`check_fixtures` registered=12 embedded=9 failures=0；`git grep "tvshell-debug.AndroidManifest|tvshell_manifest|golden_tvshell|23064a17"` 零命中
 - 新增 pub 声明：无；快照 diff：零变更；测试计数不变（171）
+
+## 2026-11-30 · 验收整改 WS-3 / WS-4：分发归属 + README 可复现整改
+
+- 新建 `NOTICE`（随发布包携带）：版权行、AOSP `ResourceTypes.h` / `LoadedArsc.cpp` 规范参照归属（Apache-2.0）、apktool 行为参照声明（无代码拷贝）、fixture 逐类归属、0.1.0 弃用披露（说明其包含已移除的未清权样本）
+- `LICENSE` 附录版权占位 `Copyright [yyyy] [name of copyright owner]` → `Copyright 2026 hnlyxiaobing`
+- `README.md`：新增 §4.1 安装（库 `moon add` 与源码 CLI 两条路径，注明 `moon add` 不装 CLI）；§5 增可复现示例（2026-11-30 实跑：`--config zh` → label `Fx 多维`，缺省 → `Fx Multidex`）
+- `README.mbt.md`：安装节补「`moon add` 仅装库」；快速开始标注「库调用示例」；命令行两条 `axml-cli …` 改为 `moon run cmd/main --target native -- …`（均实跑 EXIT 0，附采集输出）；链接节加 NOTICE
+- 新增 pub 声明：无；快照 diff：零变更；测试计数不变（171）
