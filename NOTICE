@@ -27,4 +27,4 @@ Test fixtures (tests/fixtures/):
 
 Version 0.1.0 (published 2026-11-19) is deprecated: it shipped a test fixture
 of unverified provenance (tvshell-debug.AndroidManifest.xml, removed from this
-repository). It will be replaced by version 0.1.1 for new installs.
+repository). It is replaced by version 0.1.1 for new installs.
