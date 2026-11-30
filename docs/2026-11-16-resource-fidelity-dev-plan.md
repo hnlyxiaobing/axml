@@ -1,6 +1,6 @@
 # axml 资源层解析忠实性与解析纵深开发文档
 
-> 建立：2026-11-16 ｜ 状态：M0–M4 已交付（W1–W6、W8、W9）；**2026-11-19 对抗性复核发现的缺口已于同日修复闭环**：W2 T-W2-3 双通道一致性门禁落地（`tools/check_fixtures` + CI Gate 3b）、W3 `--config` 接入引用取值主路径（`resolve_attr_value_with_config`，纯加法 API）、W9 `encode_arsc` 空/短 `raw` 配置序列化回编落地（`encode_config_bytes`）、T-W3-4 CLI 字节冻结基线落地（`tests/cli-golden/`，22 个基线文件）；L1 截断/位翻转/变异、P3/P4/P6/P10 性质与 L5 wasm/native 门禁配置已补齐。测试计数历史演进：2026-11-19 二次实测 170/170（+3 `#skip`，wasm/native 各 170/170）；**当前实测 170/171（1 失败、3 `#skip`），未全绿** ｜ 适用仓库：本仓库（独立自包含）
+> 建立：2026-11-16 ｜ 状态：M0–M4 已交付（W1–W6、W8、W9）；**2026-11-19 对抗性复核发现的缺口已于同日修复闭环**：W2 T-W2-3 双通道一致性门禁落地（`tools/check_fixtures` + CI Gate 3b）、W3 `--config` 接入引用取值主路径（`resolve_attr_value_with_config`，纯加法 API）、W9 `encode_arsc` 空/短 `raw` 配置序列化回编落地（`encode_config_bytes`）、T-W3-4 CLI 字节冻结基线落地（`tests/cli-golden/`，22 个基线文件）；L1 截断/位翻转/变异、P3/P4/P6/P10 性质与 L5 wasm/native 门禁配置已补齐。测试计数：2026-11-30 复验 **171/171（+3 `#skip`，wasm/native 各 171/171）**；2026-11-27 的 170/171 为 Windows 检出 CRLF 伪影（`.gitattributes` 修复，非代码缺陷）；2026-11-19 历史 170/170 仅作演进记录 ｜ 适用仓库：本仓库（独立自包含）
 > 配套文档：[2026-11-16-test-system-design.md](2026-11-16-test-system-design.md)（验收测试 ID `T-W*-*` 出自该文档）
 > 本文所有「现状」结论均为 2026-11-16 对本仓库源码的实测核对（五门禁本机实跑全绿），非转述历史文档。
 
@@ -29,7 +29,7 @@
 | B19 | 五门禁 2026-11-16 本机实测全绿：`moon check --deny-warn` / `build` / `test` **103/103** / `fmt --check` / `info`+快照无 diff。3 个 `#skip` 不计通过：①checksum 污染（AXML 无 checksum 字段，N/A）②framework-res tree/pool 黄金过大未登记 ③真机测试本轮不执行 | 本机实跑输出；`fixtures_malformed_test.mbt` L235、`fixtures_test.mbt` L542/L571 |
 | B20 | `tests/fixtures/*.bin` 10 个文件**不被任何测试读取**；回归实际依赖 `fixtures_test.mbt` 内嵌字节常量（FIXTURE-BEGIN/END 标记）；文件↔内嵌一致性无自动化校验 | `fixtures_test.mbt` L18-30 等；全测试文件无文件读取调用 |
 | B21 | 零第三方依赖（`moon.mod` 无 import）；CLI 仅用 core（async/fs/compress/flate/env）；`preferred_target=wasm`；CI 为 wasm 五门禁 + 工具链安装完整性校验（2026-11-19 起：`cli.moonbitlang.com` 仅提供 latest，版本化产物一律 403，故不再断言精确版本，改为校验安装目录、moon/moonc/moonrun 与 core 均存在） | `moon.mod`、`cmd/main/moon.pkg`、`.github/workflows/ci.yml` |
-| B22 | **开发前测试缺口（已配置门禁，当前未全绿）**：CLI 契约已由 L4 自动化闭环（`cmd/cli/cli_e2e_test.mbt` 18 例，`moon test` 原生承载，公开入口 `cli_run`）；wasm/native 双目标不再是缺口，CI 已配置 `l5-native` job（`moon test --target native`）。2026-11-19 历史实测两目标各 170/170；当前基线 170/171（1 失败、3 `#skip`），须修复失败后复验 | `cmd/cli/cli_e2e_test.mbt`；`.github/workflows/ci.yml` `l5-native` job |
+| B22 | **开发前测试缺口（已闭环，双目标全绿）**：CLI 契约已由 L4 自动化闭环（`cmd/cli/cli_e2e_test.mbt` 18 例，`moon test` 原生承载，公开入口 `cli_run`）；wasm/native 双目标不再是缺口，CI 已配置 `l5-dual-target` job（`moon test --target native`）。2026-11-30 复验全绿：wasm/native 各 171/171 + 3 `#skip`（2026-11-27 的 170/171 为 Windows 检出 CRLF 伪影，`.gitattributes` 修复） | `cmd/cli/cli_e2e_test.mbt`；`.github/workflows/ci.yml` `l5-dual-target` job |
 | B23 | **漂移**：`complex_number` 头注释称 fraction「×100 渲染为百分数」，实现注释与代码均为「不乘 100」（与 aapt2 dump 一致，实现正确） | `arsc.mbt` L719 vs L736-738 |
 | B24 | `from_qualifiers` 构造的 config `size=64`、`raw` 为空字节；解析所得 config `raw`=原始字节。恒等式断言须按构造路径区分 | `arsc_match.mbt` L22-45；`arsc_decode.mbt` `parse_config` L584 |
 
@@ -72,7 +72,7 @@
 - 证据等级：ARSCLib/androidbinary/adbkit-apkreader/axmldec 能力结论 = [已联网核实 2026-11-16，一手 README]；androguard = [已知常识]+二手用法片段；表中 ◐/— 与各家 star 数、维护状态 = [需联网核实]。
 - **最接近 1–3 名**：① shogo82148/androidbinary（Go，MIT）——同为「解析 only + 配置感知取值 + 高层 label/icon」组合，重叠度最高；② REAndroid/ARSCLib（Java）——读侧超集且含写侧（本库非目标）；③ androguard（Python）——AXML+ARSC+语义全栈。
 - **差异化判断**：本库是「已有成熟解析能力的 MoonBit 独立重写 + 组合语义差异化」——严格 fail-closed 结构校验（尾随垃圾拒绝、NUL/UTF 严格）、字节偏移错误模型、纯值零依赖、wasm/native 双目标、AXML×ARSC 单库联合解析。该组合在检索范围内未见同语言同类 [需联网核实：mooncakes 搜索接口 422 不可用，结论限定为已发布包+可用索引、调研时点 2026-11-16]。
-- **缺失能力清单**：已声明非目标=资源编译/打包、框架资源（无表时）、overlay/idmap（申报书「后续」；W8 回编、W9 arsc 回写已交付，不再属缺口）。**2026-11-19 复核缺口已全部闭环**：fixture 双通道一致性门禁（T-W2-3 → `tools/check_fixtures` + CI Gate 3b）、CLI `--config` 按设备配置选值（→ `resolve_attr_value_with_config`，D15 更新）、L5 双目标门禁配置（CI `l5-native` job；历史实测 wasm/native 各 170/170，当前 170/171 含 1 失败）、L1 截断/位翻转/变异（`fuzz_test.mbt`）、CLI 字节冻结基线（`tests/cli-golden/`）。CLI E2E 自动化（B22）已于 2026-11-19 由 L4 落地闭环。剩余真缺口（本轮不建，裁决记录在案）：L3 aapt2 oracle 差分与 R runner（外部 oracle 依赖，需另行裁决）、真机 L3 用例。
+- **缺失能力清单**：已声明非目标=资源编译/打包、框架资源（无表时）、overlay/idmap（申报书「后续」；W8 回编、W9 arsc 回写已交付，不再属缺口）。**2026-11-19 复核缺口已全部闭环**：fixture 双通道一致性门禁（T-W2-3 → `tools/check_fixtures` + CI Gate 3b）、CLI `--config` 按设备配置选值（→ `resolve_attr_value_with_config`，D15 更新）、L5 双目标门禁配置且全绿（CI `l5-dual-target` job；2026-11-30 本机 wasm/native 各 171/171）、L1 截断/位翻转/变异（`fuzz_test.mbt`）、CLI 字节冻结基线（`tests/cli-golden/`）。CLI E2E 自动化（B22）已于 2026-11-19 由 L4 落地闭环。剩余真缺口（本轮不建，裁决记录在案）：L3 aapt2 oracle 差分与 R runner（外部 oracle 依赖，需另行裁决）、真机 L3 用例。
 
 ## 3. 边界裁决（P3 结论）
 
@@ -311,6 +311,6 @@ M4（裁决后） W9             resources.arsc 回写：M4 立项并已交付
 | fixture 登记重建时哈希与内嵌常量不一致（样本漂移假绿） | 中 | W2 双通道一致性脚本已落地（`tools/check_fixtures`，CI Gate 3b），哈希或内嵌块不符即红（exit 1） |
 | CLI 新选项破坏既有脚本解析 | 低 | 无新选项时输出逐字节冻结（T-W3-4：`tests/cli-golden/` 22 基线）；帮助文本仅加法 |
 | `enc_pack_locale` 的 3 位 locale 15 位压缩编码仅与本库 `unpack_locale` 自洽，未与 aapt2 真实产物差分 | 中 | 现有真实 fixture 全为 2 位 ASCII locale；入库含 3 位压缩 locale 的真实样本前，须先做 aapt2 差分（或核对 AOSP `packLanguageOrRegion`）再采信 |
-| CI 云上首跑未验证（Gate 3b、`l5-native` job 与工具链安装完整性校验组合） | 低 | 2026-11-19 历史本地实跑为 `check_fixtures` exit 0、wasm/native 各 170/170；当前基线 170/171 含 1 失败，须先修复再复验。push 后确认云上结果，工具链版本差需在首跑时登记 |
+| CI 云上首跑未验证（Gate 3b、`l5-dual-target` job 与工具链安装完整性校验组合） | 低 | 已确认：GitHub Actions run `45996309990`（HEAD `dd6ad7b`，2026-11-27）`five-gates` 与 `l5-dual-target` 均 success；2026-11-30 本机复验 wasm/native 各 171/171 + `check_fixtures` exit 0。后续 push 的新 run 号登记于 `docs/ACCEPTANCE.md` |
 | `fx-config` fixture 为程序化受控自产生成（非 aapt2 产物），其 AXML 无 namespace 声明 chunk | 低 | `tests/ASSETS.md` §1 已登记来源与用途；该样本仅用于 W3 配置选值端到端，不承担字节级保真论证（W8 已声明不重建 namespace chunk） |
 | L3 aapt2 oracle 差分、真机 R runner、文档计数自动校验脚本未建（P2 可选，未立项） | 低 | 维持 `tests/ASSETS.md` §4 的 `#skip` 与显式 SKIPPED 纪律（缺 oracle 不得写成通过）；README/测试设计/本文件的计数由评审时与 `moon test` 实测对齐 |

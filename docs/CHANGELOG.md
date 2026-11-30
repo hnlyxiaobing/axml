@@ -223,3 +223,13 @@
 - `README.md`：新增 §4.1 安装（库 `moon add` 与源码 CLI 两条路径，注明 `moon add` 不装 CLI）；§5 增可复现示例（2026-11-30 实跑：`--config zh` → label `Fx 多维`，缺省 → `Fx Multidex`）
 - `README.mbt.md`：安装节补「`moon add` 仅装库」；快速开始标注「库调用示例」；命令行两条 `axml-cli …` 改为 `moon run cmd/main --target native -- …`（均实跑 EXIT 0，附采集输出）；链接节加 NOTICE
 - 新增 pub 声明：无；快照 diff：零变更；测试计数不变（171）
+
+## 2026-11-30 · 验收整改 WS-7：T-W3-4 根因订正 + 验收自证入库
+
+- 根因订正：2026-11-27 记录的 `moon test` 170/171（T-W3-4 golden 比较失败）实为 Windows 检出 CRLF 伪影——无 `.gitattributes` 且 `core.autocrlf=true` 时 fresh checkout 将 22 个 `tests/cli-golden/*.txt` 转为 CRLF，Linux CI 同期始终为绿；`d7288b2` 以 `.gitattributes`（`* text=auto eol=lf`）修复后本机冷检出 171/171，非代码缺陷。README 状态行/§6、`docs/2026-11-16-test-system-design.md`（头部/§2/§6.1 C6/§8/§9/§10）、`docs/2026-11-16-resource-fidelity-dev-plan.md`（头部/B22/§2/§9）全部同口径订正
+- 云端 CI 证据：run `45996309990`（HEAD `dd6ad7b`，2026-11-27）`five-gates` 与 `l5-dual-target` 均 success（`gh run view` 复核）；「CI 云上首跑待确认」表述撤销
+- 新建 `docs/ACCEPTANCE.md`：工具链/门禁/CI/示例/发布/测试口径/承诺兑现表，全部数字附命令与日期；README §5 增索引行
+- WS-5 本地部分：`moon.mod` `version` 0.1.0 → 0.1.1；`moon package` 核验 85 文件、包内无 `tvshell-debug.AndroidManifest.xml`、含 `NOTICE`（预发布包 SHA-256 `33a85027…`；publish / deprecate 待用户授权后执行并回填）
+- `.gitignore` 增：工作区审查材料（`docs/项目审查报告.md`、`docs/优化开发方案.md`）与 `.workbuddy/`——不入库、不随包发布（证据链内化于 `docs/ACCEPTANCE.md`）
+- `tools/genconfig/main.mbt` 格式化（`moon fmt` 仅此文件变更；重新生成验证确定性：fx-rich SHA-256 不变）
+- 新增 pub 声明：无；快照 diff：零变更；测试计数不变（171）

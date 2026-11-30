@@ -202,15 +202,7 @@ fn gen_rich_doc() -> @axml.AxmlDoc {
     value_type : @axml.ValueType,
     raw_data : UInt32,
   ) -> @axml.XmlAttribute {
-    {
-      ns,
-      name,
-      raw_value,
-      value_type,
-      res0: b'\x00',
-      raw_data,
-      line: 1,
-    }
+    { ns, name, raw_value, value_type, res0: b'\x00', raw_data, line: 1, }
   }
 
   fn elem(
@@ -234,52 +226,180 @@ fn gen_rich_doc() -> @axml.AxmlDoc {
     pool: {
       encoding: @axml.StringEncoding::Utf8,
       strings: [
-        "manifest", "uses-sdk", "uses-permission", "application", "activity",
-        "intent-filter", "action", "category", android_ns, "package",
-        "versionCode", "versionName", "compileSdkVersion", "minSdkVersion",
-        "targetSdkVersion", "label", "debuggable", "name", "exported",
-        "com.example.rich", "1.0.0", "Rich Sample", ".RichMain", ".Settings",
-        "android.intent.action.MAIN", "android.intent.category.LAUNCHER",
+        "manifest", "uses-sdk", "uses-permission", "application", "activity", "intent-filter",
+        "action", "category", android_ns, "package", "versionCode", "versionName",
+        "compileSdkVersion", "minSdkVersion", "targetSdkVersion", "label", "debuggable",
+        "name", "exported", "com.example.rich", "1.0.0", "Rich Sample", ".RichMain",
+        ".Settings", "android.intent.action.MAIN", "android.intent.category.LAUNCHER",
         "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
       ],
       styles: Bytes::make(0, b'\x00'),
     },
     nodes: [
-      elem("manifest", [
-        attr(None, "package", Some("com.example.rich"), @axml.ValueType::String, 0U),
-        attr(None, "versionCode", None, @axml.ValueType::IntDec, 42U),
-        attr(None, "versionName", Some("1.0.0"), @axml.ValueType::String, 0U),
-        attr(Some(android_ns), "compileSdkVersion", None, @axml.ValueType::IntDec, 35U),
-      ], [1, 2, 3, 4], None),
-      elem("uses-sdk", [
-        attr(Some(android_ns), "minSdkVersion", None, @axml.ValueType::IntDec, 21U),
-        attr(Some(android_ns), "targetSdkVersion", None, @axml.ValueType::IntDec, 28U),
-      ], [], Some(0)),
-      elem("uses-permission", [
-        attr(Some(android_ns), "name", Some("android.permission.INTERNET"), @axml.ValueType::String, 0U),
-      ], [], Some(0)),
-      elem("uses-permission", [
-        attr(Some(android_ns), "name", Some("android.permission.ACCESS_NETWORK_STATE"), @axml.ValueType::String, 0U),
-      ], [], Some(0)),
-      elem("application", [
-        attr(Some(android_ns), "label", Some("Rich Sample"), @axml.ValueType::String, 0U),
-        attr(Some(android_ns), "debuggable", None, @axml.ValueType::IntBoolean, 1U),
-      ], [5, 9], Some(0)),
-      elem("activity", [
-        attr(Some(android_ns), "name", Some(".RichMain"), @axml.ValueType::String, 0U),
-        attr(Some(android_ns), "exported", None, @axml.ValueType::IntBoolean, 1U),
-      ], [6], Some(4)),
+      elem(
+        "manifest",
+        [
+          attr(
+            None,
+            "package",
+            Some("com.example.rich"),
+            @axml.ValueType::String,
+            0U,
+          ),
+          attr(None, "versionCode", None, @axml.ValueType::IntDec, 42U),
+          attr(None, "versionName", Some("1.0.0"), @axml.ValueType::String, 0U),
+          attr(
+            Some(android_ns),
+            "compileSdkVersion",
+            None,
+            @axml.ValueType::IntDec,
+            35U,
+          ),
+        ],
+        [1, 2, 3, 4],
+        None,
+      ),
+      elem(
+        "uses-sdk",
+        [
+          attr(
+            Some(android_ns),
+            "minSdkVersion",
+            None,
+            @axml.ValueType::IntDec,
+            21U,
+          ),
+          attr(
+            Some(android_ns),
+            "targetSdkVersion",
+            None,
+            @axml.ValueType::IntDec,
+            28U,
+          ),
+        ],
+        [],
+        Some(0),
+      ),
+      elem(
+        "uses-permission",
+        [
+          attr(
+            Some(android_ns),
+            "name",
+            Some("android.permission.INTERNET"),
+            @axml.ValueType::String,
+            0U,
+          ),
+        ],
+        [],
+        Some(0),
+      ),
+      elem(
+        "uses-permission",
+        [
+          attr(
+            Some(android_ns),
+            "name",
+            Some("android.permission.ACCESS_NETWORK_STATE"),
+            @axml.ValueType::String,
+            0U,
+          ),
+        ],
+        [],
+        Some(0),
+      ),
+      elem(
+        "application",
+        [
+          attr(
+            Some(android_ns),
+            "label",
+            Some("Rich Sample"),
+            @axml.ValueType::String,
+            0U,
+          ),
+          attr(
+            Some(android_ns),
+            "debuggable",
+            None,
+            @axml.ValueType::IntBoolean,
+            1U,
+          ),
+        ],
+        [5, 9],
+        Some(0),
+      ),
+      elem(
+        "activity",
+        [
+          attr(
+            Some(android_ns),
+            "name",
+            Some(".RichMain"),
+            @axml.ValueType::String,
+            0U,
+          ),
+          attr(
+            Some(android_ns),
+            "exported",
+            None,
+            @axml.ValueType::IntBoolean,
+            1U,
+          ),
+        ],
+        [6],
+        Some(4),
+      ),
       elem("intent-filter", [], [7, 8], Some(5)),
-      elem("action", [
-        attr(Some(android_ns), "name", Some("android.intent.action.MAIN"), @axml.ValueType::String, 0U),
-      ], [], Some(6)),
-      elem("category", [
-        attr(Some(android_ns), "name", Some("android.intent.category.LAUNCHER"), @axml.ValueType::String, 0U),
-      ], [], Some(6)),
-      elem("activity", [
-        attr(Some(android_ns), "name", Some(".Settings"), @axml.ValueType::String, 0U),
-        attr(Some(android_ns), "exported", None, @axml.ValueType::IntBoolean, 0U),
-      ], [], Some(4)),
+      elem(
+        "action",
+        [
+          attr(
+            Some(android_ns),
+            "name",
+            Some("android.intent.action.MAIN"),
+            @axml.ValueType::String,
+            0U,
+          ),
+        ],
+        [],
+        Some(6),
+      ),
+      elem(
+        "category",
+        [
+          attr(
+            Some(android_ns),
+            "name",
+            Some("android.intent.category.LAUNCHER"),
+            @axml.ValueType::String,
+            0U,
+          ),
+        ],
+        [],
+        Some(6),
+      ),
+      elem(
+        "activity",
+        [
+          attr(
+            Some(android_ns),
+            "name",
+            Some(".Settings"),
+            @axml.ValueType::String,
+            0U,
+          ),
+          attr(
+            Some(android_ns),
+            "exported",
+            None,
+            @axml.ValueType::IntBoolean,
+            0U,
+          ),
+        ],
+        [],
+        Some(4),
+      ),
     ],
     roots: [0],
     resource_map: [],
@@ -347,7 +467,11 @@ fn fx_attr_value(a : @axml.XmlAttribute) -> String {
         @axml.ValueType::IntDec => fx_int_dec(a.raw_data)
         @axml.ValueType::IntHex => "0x" + fx_hex8(a.raw_data)
         @axml.ValueType::IntBoolean =>
-          if a.raw_data == 0U { "false" } else { "true" }
+          if a.raw_data == 0U {
+            "false"
+          } else {
+            "true"
+          }
         @axml.ValueType::Unknown(_) => "?unknown"
       }
   }
@@ -461,8 +585,7 @@ fn fx_is_launcher(doc : @axml.AxmlDoc, act : @axml.XmlNode) -> Bool {
         if m.name == "action" && v == Some("android.intent.action.MAIN") {
           main = true
         }
-        if m.name == "category" &&
-          v == Some("android.intent.category.LAUNCHER") {
+        if m.name == "category" && v == Some("android.intent.category.LAUNCHER") {
           launcher = true
         }
       }

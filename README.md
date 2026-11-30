@@ -1,7 +1,7 @@
 # axml · 二进制 XML 与资源表解析
 
 > 独立发布单元 ｜ L1 逆向输入 ｜ `preferred_target = wasm` ｜ Apache-2.0
-> 状态：`moon test` **170/171**（2026-11-27 当前实测：170 通过、1 失败，另有 3 个 `#skip` 用例不计入；**当前未全绿，失败项仍需代码处理**）；含 L4 CLI 场景 E2E 18 例 + 字节冻结基线 22 场景，`cmd/cli` 原生承载（`cmd/main` 仅进程入口）；本文件是本仓库**入口**说明文档，API 降级语义与错误模型见 [`docs/API.md`](docs/API.md)，其余文档见各模块内文档索引。
+> 状态：`moon test` **171/171**（2026-11-30 本机 Windows 冷检出实测，另 3 个 `#skip` 用例不计入）；2026-11-27 曾记录 170/171，根因为 Windows 检出 CRLF 伪影（无 `.gitattributes` + `core.autocrlf=true`），Linux CI 同期始终为绿；已由 `.gitattributes`（commit `d7288b2`）修复，非代码缺陷。含 L4 CLI 场景 E2E 18 例 + 字节冻结基线 22 场景，`cmd/cli` 原生承载（`cmd/main` 仅进程入口）；本文件是本仓库**入口**说明文档，API 降级语义与错误模型见 [`docs/API.md`](docs/API.md)，其余文档见各模块内文档索引。
 > 公开 API 以 `pkg.generated.mbti` 为准（由 `moon info` 生成，禁手工编辑）；加法性变更须登记簿记 + 快照审阅 + 快照门禁。
 
 ## 1. 定位与边界
@@ -133,12 +133,13 @@ AT|1|application|http://schemas.android.com/apk/res/android|label|Fx 多维
 - fixture 一致性门禁（T-W2-3）：`moon run tools/check_fixtures`——`tests/ASSETS.md` §1 哈希 + `fixtures_test.mbt` 内嵌块逐字节 + 反向登记完备（fail-closed；CI Gate 3b 同步执行）。
 - 复验：`moon clean` → `moon check --deny-warn` → `moon build` → `moon test` → `moon test --target native` → `moon run tools/check_fixtures` → `moon fmt --check` → `moon info` 后检查 `pkg.generated.mbti` 无意外 diff。
 - 本仓库为独立 Git 仓库，文档与 CI 均自包含，不依赖工作区其他目录。
+- 验收自证：`docs/ACCEPTANCE.md`（工具链 / 门禁 / CI / 示例 / 发布 / 测试口径的实测记录，数字均附命令与日期）。
 
 ## 6. 风险与未决
 
 - 与 `apk` 侧 `resources.arsc` 实现并存，未去重。
 - 框架资源引用在无 framework-res 资源表时只能保持原始值；`DocumentView` 已从公开面删除。
 - 写侧闭环已覆盖 AXML（`encode`）与 ARSC（`encode_arsc`）；XML 文本→AXML 编译为明确非目标。
-- 未自动化项：L3 aapt2 差分与真机 R runner（外部 oracle 依赖，未立项）。wasm/native 双目标门禁已配置（CI `l5-native` job）；2026-11-19 历史实测为 wasm/native 各 170/170，但当前基线已有 1 个失败（170/171），不得据此称当前双目标全绿。L1 截断/位翻转/变异（`fuzz_test.mbt`）、fixture 文件↔内嵌常量一致性门禁（T-W2-3，`tools/check_fixtures`）、CLI 字节冻结基线（T-W3-4，`tests/cli-golden/`）已落地。
-- 残留未验证：`enc_pack_locale` 的 3 位 locale 压缩编码未与 aapt2 真实产物差分（现有真实 fixture 均为 2 位 ASCII locale）；CI 云上首跑（Gate 3b、`l5-native`）待 push 后确认。完整风险登记见开发计划 §9。
+- 未自动化项：L3 aapt2 差分与真机 R runner（外部 oracle 依赖，未立项）。wasm/native 双目标门禁已配置（CI `l5-dual-target` job）；2026-11-30 本机实测 wasm/native 各 171/171（+3 `#skip`），双目标当前全绿。L1 截断/位翻转/变异（`fuzz_test.mbt`）、fixture 文件↔内嵌常量一致性门禁（T-W2-3，`tools/check_fixtures`）、CLI 字节冻结基线（T-W3-4，`tests/cli-golden/`）已落地。
+- 残留未验证：`enc_pack_locale` 的 3 位 locale 压缩编码未与 aapt2 真实产物差分（现有真实 fixture 均为 2 位 ASCII locale）；CI 云上已确认：GitHub Actions run `45996309990`（HEAD `dd6ad7b`，2026-11-27）`five-gates` 与 `l5-dual-target` 均 success（2026-11-30 经 `gh run view` 复核）。完整风险登记见开发计划 §9。
 

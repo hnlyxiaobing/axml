@@ -1,6 +1,6 @@
 # axml 测试系统设计（第一性原理）
 
-> 建立：2026-11-16 ｜ 状态：设计生效，随开发文档逐包落地；M0–M4 已交付；当前实测 **170/171**（170 通过、1 失败，另有 3 个 `#skip`，当前未全绿）。2026-11-19 二次实测曾为 170/170 + 3 `#skip`，当时为 wasm/native 各 170/170；对抗性复核发现的 T-W2-3、T-W3-3/T-W3-4 缺口已于同日修复，见 §6.1/§10 ｜ 适用仓库：本仓库（独立自包含）
+> 建立：2026-11-16 ｜ 状态：设计生效，随开发文档逐包落地；M0–M4 已交付；2026-11-30 本机复验 **171/171**（另 3 个 `#skip` 不计）。2026-11-27 曾记录 170/171，根因为 Windows 检出 CRLF 伪影（无 `.gitattributes` + `core.autocrlf=true`），Linux CI 同期始终为绿；已由 `.gitattributes` 修复，非代码缺陷。2026-11-19 二次实测曾为 170/170 + 3 `#skip`；对抗性复核发现的 T-W2-3、T-W3-3/T-W3-4 缺口已于同日修复，见 §6.1/§10 ｜ 适用仓库：本仓库（独立自包含）
 > 配套文档：[2026-11-16-resource-fidelity-dev-plan.md](2026-11-16-resource-fidelity-dev-plan.md)（`T-W*-*` 验收 ID 一一对应；`B#` 现状证据行均出自该文档 §0 基线表，为 2026-11-16 源码实测核对结论）
 
 ## 1. 第一性原理：本库的正确性是什么
@@ -43,7 +43,7 @@ R  真实样本本地 runner（仓库外路径 + SHA-256 门禁 + 显式 SKIPPED
 | A5 契约稳定 | L5（快照 + 簿记） | L4（记录行/退出码冻结）、L0 防火墙律 |
 | A6 平台等价 | L5（双目标差分） | — |
 
-现状测试基线（2026-11-19 历史二次实测）：**173 个 `test` 声明 = 170 执行通过 + 3 `#skip`**；该次 wasm/native 均为 170/170。**当前复验为 170/171（1 失败、3 `#skip`），不再全绿**，历史计数仅作演进记录。
+现状测试基线（2026-11-30 复验）：**171/171 执行通过 + 3 `#skip`**（wasm/native 各 171/171）。2026-11-27 曾记录 170/171，根因为 Windows 检出 CRLF 伪影（`.gitattributes` 修复，非代码缺陷）；2026-11-19 历史 170/170 仅作演进记录。
 分布：`axml_test.mbt` 36、`axml_wbtest.mbt` 14、`arsc_test.mbt` 23、`arsc_wbtest.mbt` 6、`arsc_match_test.mbt` 18、`arsc_encode_test.mbt` 8、`encode_fixtures_test.mbt` 5、`fixtures_test.mbt` 21（含 2 skip）、`fixtures_malformed_test.mbt` 11（含 1 skip）、`fuzz_test.mbt` 4（L1 截断/位翻转/变异）、`property_test.mbt` 4（P3/P4/P6/P10）、`cmd/cli/cli_e2e_test.mbt` 18、`cmd/cli/cli_golden_test.mbt` 1（T-W3-4 字节冻结）、`tools/check_fixtures/check_fixtures_wbtest.mbt` 4（T-W2-3 门禁单测）。`cmd/cli` 的 L4 E2E 已由 `moon test` 原生承载（B22 已闭合；`cmd/main` 仅保留进程入口）。
 
 **`#skip` 显式清单（永不计入通过）**：
@@ -136,7 +136,7 @@ R runner：样本仓库外路径 + 登记哈希 → 哈希不符拒绝执行 →
 | C3 | 容器信任不越界（zipmin 无 CRC 显式声明） | ✘ | — | — | — | ✔ | B16（注释漂移） | 声明已修正（W1）；**L4 已落地**「无容器完整性结论输出」断言（记录行前缀白名单 + APK 输出 == 裸 dump） |
 | C4 | 许可红线（F-D 不入库） | — | — | ✔登记 | — | — | **已落地**（W1 重建 ASSETS.md 哈希登记，T-W1-2） | — |
 | C5 | 契约冻结（快照/记录行/退出码） | ◐ | — | — | — | ✔ | B13/B21/B22 | 快照门禁已有；**T-W3-4 已落地**：`tests/cli-golden/` 22 基线 + `cli_golden_test.mbt` 逐字节比较（含红→绿实证） |
-| C6 | 双目标等价 | — | — | — | — | — | B22（开发前 CI 仅 wasm）→ **门禁已配置** | CI 已新增 `l5-native` job；2026-11-19 历史实测 wasm/native 各 170/170，当前 170/171 含 1 失败，待代码修复后复验 |
+| C6 | 双目标等价 | — | — | — | — | — | B22（开发前 CI 仅 wasm）→ **门禁已配置** | CI `l5-dual-target` job；2026-11-30 本机实测 wasm/native 各 171/171（+3 `#skip`），双目标全绿 |
 
 ### 6.2 错误变体触发簿记（20/20 强制，现状 20/20）
 
@@ -196,7 +196,7 @@ R runner：样本仓库外路径 + 登记哈希 → 哈希不符拒绝执行 →
 ## 8. L5 元契约门禁
 
 1. **快照门禁**（已有，B21）：`moon info` + `git diff --exit-code -- pkg.generated.mbti cmd/main/pkg.generated.mbti cmd/cli/pkg.generated.mbti tools/check_fixtures/pkg.generated.mbti tools/genconfig/pkg.generated.mbti`；W3–W9 合入时 diff 必须**纯加法**（新 pub fn/struct/enum），零新错误变体。
-2. **双目标等价**（门禁已配置，当前有失败）：CI 已新增 `l5-native` job（ubuntu-latest，`moon test --target native`），不再是「CI 仅 wasm」。2026-11-19 历史实测为 wasm 170/170 + native 170/170；当前基线为 170/171（1 失败、3 `#skip`），须先定位并修复失败，不得把历史全绿写成当前状态。
+2. **双目标等价**（门禁已配置且全绿）：CI 已配置 `l5-dual-target` job（ubuntu-latest，`moon test --target native`），不再是「CI 仅 wasm」。2026-11-30 本机复验 wasm 171/171 + native 171/171（+3 `#skip`）。2026-11-27 的 170/171 为 Windows 检出 CRLF 伪影（`.gitattributes` 修复，非代码缺陷）。
 3. **错误簿记门禁**（W2 建立）：§6.2 与测试代码双向核对，缺一即红（T-W2-2）。
 4. **变异自检**（✔ 已完成 2026-11-19，红→绿实证）：注入 3 类缺陷逐一验证套件变红后还原复绿——
    - 字符串计数校验 off-by-one（`decode.mbt` `>` → `>=`）→ 3+ 用例红（`BadPool`：golden arsc tvshell/base、`arsc real: base.apk 空资源表`）；
@@ -214,8 +214,8 @@ R runner：样本仓库外路径 + 登记哈希 → 哈希不符拒绝执行 →
 ```powershell
 moon check --deny-warn
 moon build
-moon test            # 当前基线：170/171（1 失败）+ 3 #skip；历史 170/170 不再代表当前状态
-moon test --target native   # L5 双目标门禁；历史 170/170，当前须复验失败项
+moon test            # 2026-11-30 基线：171/171 + 3 #skip（wasm）
+moon test --target native   # L5 双目标门禁；2026-11-30 基线：171/171 + 3 #skip（native）
 moon run tools/check_fixtures   # T-W2-3：registered=12 embedded=9 failures=0，exit 0
 moon fmt --check
 moon info
@@ -237,7 +237,7 @@ git diff --exit-code -- pkg.generated.mbti cmd/main/pkg.generated.mbti cmd/cli/p
 - [x] L2：双通道一致性（W2，T-W2-3 2026-11-19 落地：`tools/check_fixtures` 三链校验 + CI Gate 3b；9/12 内嵌逐字节 + 12/12 哈希 + 3 个畸形样本「仅哈希」显式状态；篡改红→还原绿实证）；内嵌字节单通道继续由 `moon test` 回归
 - [ ] L3：aapt2 差分本地复核 + 版本登记（可选，SKIPPED 纪律；外部 oracle 依赖，未立项）
 - [x] L4：CLI 退出码矩阵 0/1/2 逐例 + 记录行冻结（`cmd/cli/cli_e2e_test.mbt` 18 例 + `cli_golden_test.mbt` 22 场景基线；T-W3-3 已验证、T-W3-4 已自动化）
-- [ ] L5：快照纯加法（每包已过）；双目标门禁已配置（CI `l5-native` job，2026-11-19 历史实测 wasm/native 各 170/170），但当前 170/171 含 1 个失败，待修复后复验；变异自检 3 缺陷红→绿（2026-11-19 实证，见 §8.4）
+- [ ] L5：快照纯加法（每包已过）；双目标门禁已配置且全绿（CI `l5-dual-target` job，2026-11-30 本机 wasm/native 各 171/171 + 3 `#skip`）；变异自检 3 缺陷红→绿（2026-11-19 实证，见 §8.4）
 - [ ] R：仓库外样本 runner + 哈希门禁（真机 `#skip` 保留）
 - [x] W8 对应行（F12、P11）：**已实现**（encode 往返 T-W8-1/2/3 已落地并进入通过计数；encode 产物已入 L1 截断扫描集）。W9 对应行（arsc encode_arsc 值级回编）**已实现**（T-W9-1/2/3/4/5 已落地；encode_arsc 产物已入 L1 截断扫描集）。
 - [ ] W7 对应行（F11 overlay/idmap）：**已裁决非目标**（M3/M4 两次排除），声明降级/维持不立项；不得改为通过。
