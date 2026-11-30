@@ -25,8 +25,8 @@ test "T-W8-2 real manifest base round-trips" {
 }
 
 ///|
-test "T-W8-2 real manifest tvshell-debug round-trips" {
-  assert_manifest_roundtrip("tvshell-debug", fixture_tvshell_manifest())
+test "T-W8-2 real manifest fx-rich round-trips" {
+  assert_manifest_roundtrip("fx-rich", fixture_rich_manifest())
 }
 
 ///|
@@ -43,7 +43,7 @@ test "T-W8-2 real manifest framework-res round-trips" {
 test "T-W8-3 encode output of real manifests re-parses and is stable" {
   let samples = [
     fixture_base_manifest(),
-    fixture_tvshell_manifest(),
+    fixture_rich_manifest(),
     fixture_fx_multidex_manifest(),
     fixture_framework_res_manifest(),
   ]

@@ -206,3 +206,12 @@
 
 - 本轮「文档-代码对抗性核对」与「缺口修复轮」的过程工作目录（审计报告、任务清单、验证日志、下一轮提示词、落地报告）已清理，不再保留重复副本
 - 有效结论去向：核对订正与修复证据见本文件上方两个条目；残留风险（3 位 locale 未与 aapt2 差分、CI 云上首跑未验证、fx-config 为受控自产、P2 未立项）见开发计划 §9 风险登记与 README §6；降级语义见 `docs/API.md` D14/D15；fixture 登记见 `tests/ASSETS.md` §1/§2
+
+## 2026-11-30 · 验收整改 WS-2 / WS-6：移除未清权资产 + 自产替代样本
+
+- 删除 `tests/fixtures/tvshell-debug.AndroidManifest.xml`（独立来源未清权、已随 0.1.0 分发）：`fixtures_test.mbt` 内嵌块、3 个 golden（tree/pool/sem）与全部测试引用改为自产 `fx-rich.AndroidManifest.xml`
+- 自产样本：`tools/genconfig` 经公开 `encode` 确定性生成（1547 B，UTF-8 池 28 字符串 / 10 元素 / 24 属性，覆盖 package / uses-sdk / uses-permission / application / activity / intent-filter 路径）；golden 由生成器按解析视图口径输出，与解析实现同源
+- `golden_tvshell_arsc` 与 `golden_base_arsc` 同字节（40 B 空资源表）合并为后者；`tvshell-debug.resources.arsc` 登记行改注「与 `base.resources.arsc` 同字节，受控自建」
+- WS-6：`tools/check_fixtures` 扩至 `arsc_test.mbt`——原先 `arsc/` 前缀的 FIXTURE 标记不符解析口径，2 个内嵌块长期漏检；现双文件合并校验 + 同名块跨文件逐字节一致（fail-closed）。校验块计数 7 → 9
+- 复验：`moon test` wasm / native 各 171/171 + 3 `#skip`；`check_fixtures` registered=12 embedded=9 failures=0；`git grep "tvshell-debug.AndroidManifest|tvshell_manifest|golden_tvshell|23064a17"` 零命中
+- 新增 pub 声明：无；快照 diff：零变更；测试计数不变（171）

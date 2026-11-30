@@ -3,7 +3,8 @@
 // 样本策略（与 axml_test.mbt / fixtures_test.mbt 同口径，不冒充真实格式兼容）：
 // 1) 真实样本（内嵌字面量，来源与 SHA-256 见文件头注释；同字节样本亦入库
 //    tests/fixtures/，登记见 tests/ASSETS.md）：
-//    - base.apk / tvshell-debug.apk 的 resources.arsc（各 40 字节，空资源表）。
+//    - 受控自建空资源表样本（各 40 字节；base.resources.arsc 与
+//      tvshell-debug.resources.arsc 同字节，登记见 tests/ASSETS.md §1）。
 //      aapt2 交叉核对：`aapt2 dump resources <apk>` 仅输出 "Binary APK" 无任何
 //      package/type/resource 行，与本库解析出的 package_count=0、全局池为空一致。
 //    - framework-res.apk 的 resources.arsc（1759752 字节）过大不内嵌：开发期以
@@ -12,10 +13,9 @@
 // 2) 覆盖 header/字符串池/TypeSpec/Type/Entry/Res_value 的样本在测试代码中程序化
 //    构造（明确标注为程序化，不代表真实 APK 兼容结论）。
 //
-// 真实样本 SHA-256：
+// 样本 SHA-256：
 //   base.apk                 D5824D09A5E9E3D6109D9298E72A9887566D35B9A8F89A56DE124D53AF0A94C3
 //   base.resources.arsc      1FA3CB291285348EC1B33C85E7317D989467707F4791C4E5302F2D312D1E18C8
-//   tvshell-debug.apk        24FA4F0BE0731806612DAFC486AF3ECD5978BF22BB8272314FFC62A6B1492093
 //   tvshell-debug.resources.arsc  1FA3CB291285348EC1B33C85E7317D989467707F4791C4E5302F2D312D1E18C8
 //   framework-res.apk        AD041A4703EE0C3E4BFB593608AC05500039BF3BDF21452E28EE1D2FED3514DC
 //   framework-res.resources.arsc AA8BDA9CACF640E4BB7BD552AF4BF025D38EAEAF0C07CD04C5FBC15B3B8587B4
@@ -24,21 +24,21 @@
 /// 真实样本：base.apk -> resources.arsc（40 字节，RES_TABLE_TYPE + 空字符串池）。
 /// 来源：受控自建 base.apk 的 resources.arsc 条目（SHA-256 见文件头注释），
 /// 同字节样本入库 tests/fixtures/base.resources.arsc（见 tests/ASSETS.md）。
-// FIXTURE-BEGIN arsc/base.resources.arsc
+// FIXTURE-BEGIN axml/tests/fixtures/base.resources.arsc
 fn ar_fixture_base_arsc() -> Bytes {
   b"\x02\x00\x0c\x00\x28\x00\x00\x00\x00\x00\x00\x00\x01\x00\x1c\x00\x1c\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x1c\x00\x00\x00\x00\x00\x00\x00"
 }
-// FIXTURE-END arsc/base.resources.arsc
+// FIXTURE-END axml/tests/fixtures/base.resources.arsc
 
 ///|
-/// 真实样本：tvshell-debug.apk -> resources.arsc（40 字节，与 base 的空表字节相同）。
-/// 来源：受控自建 tvshell-debug.apk 的 resources.arsc 条目（SHA-256 见文件头注释），
-/// 同字节样本入库 tests/fixtures/tvshell-debug.resources.arsc（见 tests/ASSETS.md）。
-// FIXTURE-BEGIN arsc/tvshell-debug.resources.arsc
+/// 真实样本：受控自建 40 字节空资源表（RES_TABLE_TYPE + 空字符串池，与 base 同字节）。
+/// 来源：受控自建（与 base.resources.arsc 同字节；登记见 tests/ASSETS.md §1），
+/// 同字节样本入库 tests/fixtures/tvshell-debug.resources.arsc。
+// FIXTURE-BEGIN axml/tests/fixtures/tvshell-debug.resources.arsc
 fn ar_fixture_tvshell_arsc() -> Bytes {
   b"\x02\x00\x0c\x00\x28\x00\x00\x00\x00\x00\x00\x00\x01\x00\x1c\x00\x1c\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x1c\x00\x00\x00\x00\x00\x00\x00"
 }
-// FIXTURE-END arsc/tvshell-debug.resources.arsc
+// FIXTURE-END axml/tests/fixtures/tvshell-debug.resources.arsc
 
 ///|
 /// 8 位字面量助手。

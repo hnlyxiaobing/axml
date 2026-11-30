@@ -218,7 +218,7 @@ fn fz_samples(b : Bytes, is_arsc : Bool, stride : Int32) -> Array[Int32] {
 test "L1: 全前缀截断扫描（抽样 + 边界必采）" {
   let fixtures : Array[(String, Bytes, Bool, Int32)] = [
     ("base.AndroidManifest.xml", fixture_base_manifest(), false, 7),
-    ("tvshell-debug.AndroidManifest.xml", fixture_tvshell_manifest(), false, 7),
+    ("fx-rich.AndroidManifest.xml", fixture_rich_manifest(), false, 7),
     (
       "fx-multidex.AndroidManifest.xml",
       fixture_fx_multidex_manifest(),
@@ -440,7 +440,7 @@ test "L1: 单 bit 翻转关键字段" {
 test "L1: 1000 固定种子变异体不 panic" {
   let pool : Array[(String, Bytes, Bool)] = [
     ("base.AndroidManifest.xml", fixture_base_manifest(), false),
-    ("tvshell-debug.AndroidManifest.xml", fixture_tvshell_manifest(), false),
+    ("fx-rich.AndroidManifest.xml", fixture_rich_manifest(), false),
     ("fx-multidex.AndroidManifest.xml", fixture_fx_multidex_manifest(), false),
     ("fx-config.AndroidManifest.xml", fixture_fx_config_manifest(), false),
     ("fx-multidex.resources.arsc", fixture_fx_multidex_arsc(), true),

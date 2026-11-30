@@ -98,8 +98,8 @@ fn fx_raises(b : Bytes) -> Bool {
 
 ///|
 test "axml malformed: 截断真实清单报错且不 panic" {
-  let src = fixture_tvshell_manifest()
-  for cut in [0, 1, 8, 64, 100, 1000, 2000] {
+  let src = fixture_rich_manifest()
+  for cut in [0, 1, 8, 64, 100, 1000, 1500] {
     assert_true(
       fx_raises(fx_cut(src, cut)),
       msg="截断到 \{cut} 字节应报 AxmlError",
@@ -135,14 +135,14 @@ test "axml malformed: 外层 size 超出输入时报 UnexpectedEof" {
 
 ///|
 test "axml malformed: 外层 chunk 类型污染报错" {
-  let src = fixture_tvshell_manifest()
+  let src = fixture_rich_manifest()
   // 0x0003 -> 0x0009（非 RES_XML_TYPE）
   assert_true(fx_raises(fx_mut(src, 0, b'\x09')), msg="doc type 污染")
 }
 
 ///|
 test "axml malformed: 字符串池 headerSize 污染报错" {
-  let src = fixture_tvshell_manifest()
+  let src = fixture_rich_manifest()
   // 字符串池 chunk 位于 offset 8；headerSize 在 +2（0x001c = 28）
   assert_true(
     fx_raises(fx_mut(src, 10, b'\x1b')),
@@ -152,7 +152,7 @@ test "axml malformed: 字符串池 headerSize 污染报错" {
 
 ///|
 test "axml malformed: 字符串池 chunk 类型污染（池被跳过）报错" {
-  let src = fixture_tvshell_manifest()
+  let src = fixture_rich_manifest()
   // chunk type 0x0001 -> 0x0007：未知 chunk 被跳过 => 缺池 => BadStringPool
   assert_true(
     fx_raises(fx_mut(src, 8, b'\x07')),
@@ -188,7 +188,7 @@ fn fx_first_element_name_off(src : Bytes) -> Int32 {
 
 ///|
 test "axml malformed: 首元素 name 索引污染报 InvalidStringIndex" {
-  let src = fixture_tvshell_manifest()
+  let src = fixture_rich_manifest()
   let name_off = fx_first_element_name_off(src)
   assert_true(name_off > 0, msg="能找到首个 start-element 的 name 字段")
   let bad = fx_set_u32(src, name_off, 0x7FFF)
@@ -200,7 +200,7 @@ test "axml malformed: 首元素 name 索引污染报 InvalidStringIndex" {
 
 ///|
 test "axml malformed: 中段字节污染不 panic（报错或结构可观察地变化）" {
-  let src = fixture_tvshell_manifest()
+  let src = fixture_rich_manifest()
   let base = fx_canon_tree(@axml.parse(src))
   // 污染字符串池数据区的一个字节：要么报错，要么解析结果与原黄金不同
   let mut reported = false
@@ -222,11 +222,11 @@ test "axml malformed: 中段字节污染不 panic（报错或结构可观察地�
 
 ///|
 test "axml malformed: 未知 chunk 被跳过且不影响已有结构" {
-  let src = fixture_tvshell_manifest()
+  let src = fixture_rich_manifest()
   let expect = fx_canon_tree(@axml.parse(src))
   let doc = @axml.parse(fx_append_unknown_chunk(src))
   assert_eq(fx_canon_tree(doc), expect)
-  assert_eq(doc.pool.strings.length(), 31)
+  assert_eq(doc.pool.strings.length(), 28)
 }
 
 ///|

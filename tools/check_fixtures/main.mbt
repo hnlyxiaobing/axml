@@ -5,8 +5,9 @@
 /// 1. `tests/ASSETS.md` §1 登记的每个文件在 `tests/fixtures/` 下存在，
 ///    且实测 SHA-256 与登记值一致（SHA-256 为本包内置最小实现，
 ///    启动时先过标准向量自测）；
-/// 2. `fixtures_test.mbt` 中 `FIXTURE-BEGIN/END` 内嵌字节块与对应文件
-///    逐字节一致（首个差异打印 文件/偏移/期望/实际）；
+/// 2. `fixtures_test.mbt` / `arsc_test.mbt` 中 `FIXTURE-BEGIN/END` 内嵌字节块
+///    与对应文件逐字节一致（首个差异打印 文件/偏移/期望/实际；同名块跨文件
+///    必须一致）；
 /// 3. 反向完备：每个内嵌块都必须在 ASSETS §1 有登记（防止未登记资产入库）。
 ///
 /// 无内嵌块的样本（畸形派生物）输出「仅哈希」状态，仍受 SHA-256 门禁约束。
@@ -21,10 +22,28 @@ async fn main {
     println("FAIL|未从 tests/ASSETS.md §1 解析到任何登记行")
     @env.exit(1)
   }
-  // —— 读取 fixtures_test.mbt 内嵌块 ——
-  let ft_bytes = @fs.read_binary("fixtures_test.mbt")
-  let embedded = parse_embedded(@utf8.decode(ft_bytes))
+  // —— 读取 fixtures_test.mbt / arsc_test.mbt 内嵌块（合并；同名须逐字节一致） ——
+  let embedded : Map[String, Bytes] = Map([])
   let mut failures = 0
+  for source in ["fixtures_test.mbt", "arsc_test.mbt"] {
+    let sub = parse_embedded(@utf8.decode(@fs.read_binary(source)))
+    for name in sub.keys() {
+      match sub.get(name) {
+        Some(bytes) =>
+          match embedded.get(name) {
+            Some(prev) =>
+              if !bytes_equal(prev, bytes) {
+                println(
+                  "FAIL|\{name}|同名内嵌块跨文件不一致|\{source} 与已收集块不同",
+                )
+                failures = failures + 1
+              }
+            None => embedded.set(name, bytes)
+          }
+        None => ()
+      }
+    }
+  }
   let mut embedded_count = 0
   for entry in registered {
     let (name, want_hash) = entry
@@ -94,6 +113,20 @@ async fn main {
   if failures > 0 {
     @env.exit(1)
   }
+}
+
+///|
+/// 逐字节比较两个 `Bytes`。
+fn bytes_equal(a : Bytes, b : Bytes) -> Bool {
+  if a.length() != b.length() {
+    return false
+  }
+  for i in 0..<a.length() {
+    if a[i] != b[i] {
+      return false
+    }
+  }
+  true
 }
 
 ///|
