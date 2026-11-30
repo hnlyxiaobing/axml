@@ -103,7 +103,7 @@ fn int_dec(v : UInt32) -> String {
 /// `resolve_attr_value_with_config`（qualifier 最优匹配，未命中回退默认配置），
 /// 名字级回退 `resolve_res_ref` 同样走 `lookup_with`；
 /// 未提供时取值主路径走 `resolve_attr_value`（默认配置优先，既有输出逐字节不变，
-/// 见 docs/API.md D15）。
+/// 见 docs/ARCHITECTURE.md §4.2 D15）。
 priv struct RefCtx {
   doc : @axml.AxmlDoc
   table : @axml.ResTable?

@@ -242,3 +242,21 @@
 - 安装：`moon add hnlyxiaobing/axml`（库）；CLI 从源码 `moon run cmd/main --target native -- …`
 - 残余披露：0.1.0 已有 22 次公开下载，弃用无法收回；仓库未打 git tag（维护者另行决定）
 - 新增 pub 声明：无；快照 diff：零变更；测试计数不变（171）
+
+## 2026-11-30 · 0.1.2：文档套件收敛（架构文档 + 验收自证重构 + README 收敛）
+
+| 项 | 值 |
+|---|---|
+| 工作包 / 范围 | docs-only：按 apk 文档套件收敛 |
+| 新增 pub 声明 | 无（5 个 pkg.generated.mbti 零 diff） |
+| 快照 diff 结论 | 零 diff |
+| 测试增量 | 171/171 不变（3 个显式 `#skip` 不计入） |
+
+- 新增 `docs/ARCHITECTURE.md`（定位与 A1–A6、设计不变量、模块地图、API 概览 + **降级登记 D1–D15 与错误模型（AxmlError 8 / ArscError 12，编号原样保留）**、关键口径、测试体系、CI、维护规则）。
+- 重构 `docs/ACCEPTANCE.md` 为五段式：R0–R9 逐条自证 / 能力兑现与加分项 / 三段测试口径 / 工具链留痕 / 发布·资产·冻结留痕。
+- 删除 `docs/2026-11-16-resource-fidelity-dev-plan.md`、`docs/2026-11-16-test-system-design.md`、`docs/API.md`（内容并入上述两文件与本文件历史条目）。
+- `README.md` 按套件结构收敛（删状态行 / API 索引 / 设计决策 / 风险章节；安装 + 五分钟上手实测示例保留）；`README.mbt.md` 精简为指针；`moon.mod` readme 指向 `README.md`、版本 bump 0.1.1 → 0.1.2。
+- 引用更新：`arsc.mbt` / `arsc_decode.mbt` / `arsc_encode.mbt` / `arsc_match.mbt` / `axml.mbt` / `cmd/cli/util.mbt` / `fuzz_test.mbt` / `property_test.mbt` 中的文档引用改指 `docs/ARCHITECTURE.md`；`ci.yml` Gate 5 错误文案与过时注释同步。
+- 工作区级审查材料（`docs/项目审查报告.md`、`docs/优化开发方案.md`）移出仓库工作树至工作区归档目录；`.gitignore` 对应忽略行删除（仓库内证据链见 `docs/ACCEPTANCE.md`）。
+- **历史映射说明**：本文件旧条目中的「docs/API.md」「开发计划」「测试系统设计」分别指已删除文件；其现行内容见 `docs/ARCHITECTURE.md`（降级与错误模型 → §4.2/§4.3；测试分层 → §6；门禁 → §7）。工作包编号 W1–W10 / 验收 ID `T-W*` / 降级编号 D1–D15 保留为历史编号。
+- 版本 0.1.2（文档收敛后重新发布，保持发布物 = 快照）。

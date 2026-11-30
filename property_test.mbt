@@ -1,5 +1,5 @@
 ///|
-/// P1-2：性质测试补齐（测试系统设计 §4）。
+/// P1-2：性质测试（见 docs/ARCHITECTURE.md §6）。
 /// - P3 解析确定性：同字节两次 parse/parse_arsc 逐字段相等（≥3 个 fixture）；
 /// - P4 配置退化律：`lookup_with(id, 全零 config)` ≡ `lookup(id)`（默认配置存在
 ///   时；默认配置不存在时按文档化语义断言实际分叉——`lookup_with` 无匹配返回

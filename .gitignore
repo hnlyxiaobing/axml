@@ -4,7 +4,4 @@ target/
 target
 .mooncakes/
 .moonagent/
-# 验收过程文档（工作区材料，不随模块入库/分发；仓库内证据链见 docs/ACCEPTANCE.md）
-/docs/项目审查报告.md
-/docs/优化开发方案.md
 .workbuddy/

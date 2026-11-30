@@ -5,14 +5,14 @@
 /// 类型/条目与值内容，键名池、类型池、全局池字符串一致），**不要求**与 aapt2
 /// 产物字节级一致（值级回编，非构建期资源编译）。
 ///
-/// 写出口径（文档化，见 docs/API.md D14）：
+/// 写出口径（文档化，见 docs/ARCHITECTURE.md §4.2 D14）：
 /// - entry offsets 一律写 **dense u32 槽**（`ResTypeConfig.flags` 位 0x01/0x02 置位
 ///   的 sparse/offset16 原始布局**显式拒绝**，不静默改写标志位）；
 /// - compact 条目（`ResEntry.flags & 0x0008`）**显式拒绝**（dense 规范化会丢失
 ///   compact 标志位）；
 /// - `ResConfig.raw`：`raw.length() >= size` 时取前 `size` 字节原样回写；
 ///   空/短 `raw`（构造型配置）按已解码 qualifier 字段序列化 `size` 字节镜像
-///   （size 字段自描述 + 其余零填充），见 `encode_config_bytes` 与 docs/API.md D14；
+///   （size 字段自描述 + 其余零填充），见 `encode_config_bytes` 与 docs/ARCHITECTURE.md §4.2 D14；
 /// - 字符串池按解析侧编码（UTF-8/UTF-16）与顺序重建。
 ///
 /// 拒绝一律复用 `BadTable(0, detail)`，**不新增错误变体**（API 冻结硬约束）。
@@ -170,7 +170,7 @@ fn encode_type_cfg(cfg : ResTypeConfig) -> Bytes raise ArscError {
 }
 
 ///|
-/// 编码 `ResTable_config` 镜像字节（W9 修复，见 docs/API.md D14）：
+/// 编码 `ResTable_config` 镜像字节（W9 修复，见 docs/ARCHITECTURE.md §4.2 D14）：
 /// - `size < 4` → `BadTable`（size 字段自描述的最小长度）；
 /// - `raw.length() >= size` → 取前 `size` 字节原样回写（parse 产物的 raw 长度恒等于
 ///   size，与旧口径一致）；

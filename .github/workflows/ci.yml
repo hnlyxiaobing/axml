@@ -52,7 +52,7 @@ jobs:
     name: five-gates (axml)
     runs-on: ubuntu-latest
     # 本模块 preferred_target = "wasm"：五道门禁全部在 wasm 后端执行。
-    # 本机同序实跑已通过（[已复验-本地等价]），不等同于 GitHub Actions 云上实跑。
+    # 本机串行同序实跑与 GitHub Actions 云端运行均全绿（历史失败已修复，见 docs/CHANGELOG.md）。
     steps:
       - name: Checkout axml
         uses: actions/checkout@v5
@@ -121,7 +121,7 @@ jobs:
           set -euo pipefail
           moon info
           if ! git diff --exit-code -- pkg.generated.mbti cmd/main/pkg.generated.mbti cmd/cli/pkg.generated.mbti tools/check_fixtures/pkg.generated.mbti tools/genconfig/pkg.generated.mbti; then
-            echo "::error::Gate 5/5 failed: pkg.generated.mbti snapshot out of sync with sources. Run 'moon info' locally and commit the regenerated snapshot together with the API change (additive changes also require a regenerated snapshot and an API-change note in this repository's docs/API.md)."
+            echo "::error::Gate 5/5 failed: pkg.generated.mbti snapshot out of sync with sources. Run 'moon info' locally and commit the regenerated snapshot together with the API change (additive changes also require a regenerated snapshot and an API-change note in docs/ARCHITECTURE.md §4.2 (degradation and error model))."
             exit 1
           fi
           echo "Gate 5/5 OK: snapshot in sync (pkg.generated.mbti + cmd/main/pkg.generated.mbti + cmd/cli/pkg.generated.mbti + tools/*/pkg.generated.mbti)"
