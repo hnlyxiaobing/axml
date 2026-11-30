@@ -98,7 +98,7 @@ moonc v1.0.0-rc1+3c0520448 (2026-11-26)
 moonrun 0.1.20261126 (ccd306a 2026-11-26)
 ```
 
-CI 工具链策略：官方 latest（`cli.moonbitlang.com` 仅提供 latest/nightly，版本化产物 403；安装完整性校验替代精确版本断言，见 `.github/workflows/ci.yml` 注释）。云端 five-gates 与 l5-dual-target（native `moon test`）近期全绿；最终 run 号「（发布后回填）」。
+CI 工具链策略：官方 latest（`cli.moonbitlang.com` 仅提供 latest/nightly，版本化产物 403；安装完整性校验替代精确版本断言，见 `.github/workflows/ci.yml` 注释）。云端 five-gates 与 l5-dual-target（native `moon test`）在发布源提交 `46a095a` 与最终 HEAD `a9ed8c1` 上均为 success；最终 run：`https://github.com/hnlyxiaobing/axml/actions/runs/46395767045`（HEAD `a9ed8c1`，2026-11-30，conclusion success），发布源 run：`https://github.com/hnlyxiaobing/axml/actions/runs/46395569170`（`46a095a`，conclusion success）。
 
 - 本机门禁留痕：`moon fmt --check` EXIT 0（5 包 37 任务）；其余门禁结果与命令见 §3 与 `docs/ARCHITECTURE.md` §7。
 
