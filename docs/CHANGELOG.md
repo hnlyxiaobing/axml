@@ -2,6 +2,18 @@
 
 > 登记开发计划各工作包合入：日期 / 工作包 / 新增 pub 声明 / 快照 diff 结论 / 测试增量
 
+## 2026-11-30 · 0.1.3 发布记录（文档口径一致性修复）
+
+| 项 | 值 |
+|---|---|
+| 发布源提交 | `887e5ba686eae6368b915ebd061920580572762a`（`chore(release): bump version to 0.1.3`），标签 `v0.1.3`（tag 对象 `a07d8e4a7e60f0a94c42d0281729e8ae11ea53ea`） |
+| 发布包 | `hnlyxiaobing/axml@0.1.3`：84 文件 / 276,179 B / SHA-256 `4eccdd506f54c21e6c28f9d31781ddcf77c0ec47d6ddad2f88de13edf0728fa5` |
+| 下载复核 | GET `https://download.mooncakes.io/user/hnlyxiaobing/axml/0.1.3.zip` → HTTP 200；下载包与本地 `moon publish` 产物 SHA-256 逐字节一致 |
+| 安装复核 | 干净临时项目 `moon add hnlyxiaobing/axml@0.1.3` 解析到 0.1.3，EXIT 0 |
+| 变更范围 | 最终 CI run 号回填 + `moon.mod` / `README.md` 版本升级；源码 / 测试 / 资产逐字节不变（`moon test` 171/171） |
+| 旧版状态 | 0.1.2 / 0.1.1 保持可用；0.1.0 已弃用 |
+| 冻结 | 最终 HEAD 为纯留痕提交（发布源始终为 `v0.1.3` / `887e5ba`）；HEAD == origin/master |
+
 ## 2026-11-19 · 基线确认（pre-M0）
 
 - 五门禁全绿：`moon check --deny-warn` / `moon build` / `moon test` 103+3skip / `moon fmt --check` / `moon info` + 快照零 diff
