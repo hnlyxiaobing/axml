@@ -13,7 +13,7 @@
 | R4 | README 说明项目目标、安装方式、使用方法、示例并保证可复现 | `README.md`：目标 / 安装 / 五分钟上手（可复现示例）/ 命令行与验证 | 照抄 `README.md` 示例执行，EXIT 0（输出见 §2） | 符合 |
 | R5 | 使用持续集成工具且覆盖检查、构建、测试 | `.github/workflows/ci.yml`：five-gates + Gate 3b + l5-dual-target（native 复跑同套用例） | GitHub Actions 云端运行（run 记录见 §4） | 符合 |
 | R6 | 至少提供一个可运行示例或最小样例 | `README.md` 五分钟上手：fx-config fixture 对（`tools/genconfig` 确定性生成，账本见 `tests/ASSETS.md` §1） | 照抄命令，EXIT 0 | 符合 |
-| R7 | 提供覆盖核心功能路径的完整测试 | `docs/ARCHITECTURE.md` §6：L0–L5 分层、171/171 + 3 `#skip`（本文 §3） | `moon test`（wasm/native 同套用例） | 符合 |
+| R7 | 提供覆盖核心功能路径的完整测试 | `docs/ARCHITECTURE.md` §6：L0–L5 分层、176/176 + 3 `#skip`（本文 §3） | `moon test`（wasm/native 同套用例） | 符合 |
 | R8 | 发布到 mooncakes.io | `hnlyxiaobing/axml@0.1.3`（发布记录见 §5） | `moon add hnlyxiaobing/axml@0.1.3` | 符合 |
 | R9 | 使用 OSI 认可的开源许可证，参考/移植需符合原许可证 | `LICENSE`（Apache-2.0，版权行 `Copyright 2026 hnlyxiaobing`）；`NOTICE`（AOSP `ResourceTypes.h`/`LoadedArsc.cpp` 规范参照归属 Apache-2.0、apktool 行为参照无代码拷贝）；fixture 逐类归属见 `tests/ASSETS.md` §1 | 阅读 `LICENSE` / `NOTICE` | 符合 |
 
@@ -27,7 +27,7 @@
 - ② 资源引用解析：`parse_arsc` + `resolve_attr_value*` 把 `@string/…`、`?attr/…` 解析为可读值与解析路径（origin）。
 - ③ 修改后回编：`encode`/`encode_arsc` 完成「解析→修改→回编→再解析」闭环，往返律闭合。
 - ④ 设备配置感知：CLI `--config` 按 qualifier 最优匹配取值（`--config zh` → `Fx 多维`，缺省 → `Fx Multidex`）。
-- ⑤ manifest 语义提取：sem 视图输出 package/versionCode/versionName/minSdk/targetSdk/label/activity/permission 等字段。
+- ⑤ manifest 语义提取：sem 视图输出 package/versionCode/versionName/minSdk/targetSdk/label/activity/exported/permission 等字段；label 与 tree 视图同源解析（`--resolve` 时还原引用型 label），exported 列出导出组件。
 
 核心能力兑现（含加分项）：
 
@@ -38,13 +38,13 @@
 | `resources.arsc` 全链（package/typeSpec/entry/池） | 已交付 | `arsc_test.mbt`、`arsc_match_test.mbt` |
 | qualifier 匹配与 aapt2 式最优匹配 | 已交付 | `arsc_match.mbt`、`ResConfig::is_better_than` |
 | bag 压平与 `?attr` 主题求值 | 已交付 | `flatten_bag`、`eval_theme_attr`、`resolve_attr_value_with_theme` |
-| 引用链深度上限 + bag/attr 环检测 | 已交付 | `BagCycle`/`AttrCycle` 错误簿记（20/20） |
+| 引用链深度上限 + 环检测（引用链 / bag / attr） | 已交付 | 引用链路径集环检测（`arsc.mbt` / `arsc_match.mbt`，`arsc_cycle_test.mbt`）；`BagCycle`/`AttrCycle` 错误簿记（20/20） |
 | 多表联合解析 | 已交付 | `ResTableSet`、`resolve_attr_value_multi` |
 | `--config` 设备限定符取值 | 已交付 | `from_qualifiers_ext`、`resolve_attr_value_with_config`、CLI `--config`（`README.md` 示例） |
 | AXML 格式级回编 `encode` | 已交付（超申报基线） | `encode_fixtures_test.mbt` 语义往返 |
 | ARSC 值级回编 `encode_arsc` | 已交付（超申报基线） | `arsc_encode_test.mbt` W9 往返 |
 | 动态引用视图 | 已交付 | `dynamic_ref_view`（`arsc.mbt`） |
-| manifest 语义提取（sem 视图） | 已交付 | `cmd/cli/render.mbt` sem 字段 + `cli_e2e_test.mbt` SEM 记录行冻结 |
+| manifest 语义提取（sem 视图） | 已交付 | `cmd/cli/render.mbt` sem 字段 + `cli_e2e_test.mbt` SEM 记录行冻结；引用型 label 与导出组件见 `cli_e2e_test.mbt`「L4 sem」两例 |
 | APK 直读（zipmin 宽松读取） | 已交付 | `cmd/cli/zipmin.mbt` + `cli_e2e_test.mbt`「APK 直读 == 裸 dump」 |
 | L4 CLI 契约自动化 + 字节冻结 | 已交付 | `cmd/cli/cli_e2e_test.mbt` 18 例 + `cmd/cli/cli_golden_test.mbt` 22 基线 |
 | L1 模糊（截断/位翻转/变异） | 已交付 | `fuzz_test.mbt` |
@@ -69,7 +69,7 @@ AT|1|application|http://schemas.android.com/apk/res/android|label|Fx 多维
 
 常驻通过（2026-11-30 实测，命令见 `docs/ARCHITECTURE.md` §7）：
 
-- `moon test`：Total tests 171, passed 171, failed 0（+ 3 个显式 `#skip`）；`moon test --target native` 同套用例 171/171。
+- `moon test`：Total tests 176, passed 176, failed 0（+ 3 个显式 `#skip`，2026-12-07 实测）；`moon test --target native` 同套用例 176/176。
 - 五门禁全部 EXIT 0：`moon check --deny-warn` / `moon build` / `moon test` / `moon fmt --check` / `moon info` + 快照 diff（5 个 `pkg.generated.mbti` 零 diff）。
 - 双通道门禁：`moon run tools/check_fixtures` → `registered=12 embedded=9 failures=0`，EXIT 0。
 - 常驻计数同时由 CI 云端复跑（five-gates wasm 后端 + l5-dual-target native 后端，同套用例）。

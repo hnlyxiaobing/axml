@@ -24,7 +24,7 @@ Bytes → (AxmlDoc | ResTable 纯值结构) | 带字节偏移的 Error
 | A3 | 边界纯净 | 只输出声明的纯值类型；不产容器信任结论、不做 manifest 业务风险判断、动态引用不改写、无框架表时 `0x01…` 引用保持原样 |
 | A4 | 输入安全 | 任意畸形输入不 panic/不越界/内存有界（attributeCount 先于读取预检；inflate 上限取中央目录 usize、未知退化 1GiB） |
 | A5 | 契约稳定 | `pkg.generated.mbti` 只加法；CLI 记录行与退出码 0/1/2 冻结；旧函数语义永不改变 |
-| A6 | 平台等价 | wasm 与 native 同输入同输出（同套用例各 171/171，2026-11-30） |
+| A6 | 平台等价 | wasm 与 native 同输入同输出（同套用例各 176/176，2026-12-07） |
 
 ## 2. 设计不变量
 
@@ -76,9 +76,9 @@ Bytes → (AxmlDoc | ResTable 纯值结构) | 带字节偏移的 Error
 | D3 | styles chunk | 保留原始字节，不解析 | 语义未确定，保留原值 |
 | D4 | namespace 前缀→URI 映射 | chunk 仅校验字符串引用后跳过，**不记录映射** | 解析侧可用，未暴露 |
 | D5 | `from_qualifiers` qualifier 子集 | 不支持 `vNN`（SDK）、`long/round/widecg/hdr`、输入设备族、`b+<lang>[+<region>]` BCP47 | 接受新 token 属行为变更，走新函数 `from_qualifiers_ext` 防火墙 |
-| D6 | `resolve_id` 引用链深度 | 深度 > 16 输出 `(too deep)`；无 visited 集环检测 | 环检测仅 bag/attr 链（`flatten_bag`/`eval_theme_attr`），引用链无真环检测 |
+| D6 | `resolve_id` 引用链深度 | 深度 > 16 输出 `(too deep)`；路径集命中输出 `(cycle)`（环闭合处 id）；直接自引用 `(self reference)` | 环检测已落地：环判定先于深度上限，`(too deep)` 现在只表示「无环但超过 16 跳」 |
 | D7 | CLI zipmin | Store/Deflate，**不做 CRC-32 校验**；inflate 上限退化为 1GiB | 保留为 CLI 便利层，文档声明「尽力读取、不提供容器完整性结论」 |
-| D8 | sem 视图 label | 仅取 `raw_value` 字面量，即使 `--resolve` 也不解析引用型 label | 现状冻结；变更须另行裁决 |
+| D8 | sem 视图 label | 与 tree 视图同源走 `attr_value`：`--resolve` 时解析引用型 label，未开启时保留 `@0x%08x` 原值 | 已落地：sem 不再漏掉引用型 label |
 | D9 | 单表 API 无框架表时 `0x01…` 引用 | 保持原样/Unresolved | 非目标边界；多表联合走 `ResTableSet` |
 | D10 | ResConfig 构造路径区分 | `from_qualifiers` 构造的 config `size=64`、`raw` 为空字节；解析所得 config `raw`=原始字节 | 恒等式断言须按构造路径区分，不得混用 |
 | D11 | overlay/idmap 求值 | 不解析 idmap（AXML/ARSC 之外的第三种二进制格式）；overlayable 可由上层用现有 AXML+sem 组合 | 复核维持不立项（已关闭） |
@@ -134,9 +134,9 @@ Bytes → (AxmlDoc | ResTable 纯值结构) | 带字节偏移的 Error
 - **resource map**：解析为 `Array[UInt32]`；namespace chunk 仅校验字符串引用后跳过，不记录 prefix→URI 映射（D4）。
 - **qualifier 匹配**：`from_qualifiers` 支持 mcc/mnc/语言码/rXX/rNNN/sw·w·hdp/port/land/night/notnight/car/desk/television/appliance/watch/dpi 族；`from_qualifiers_ext` 增 `vNN`/`long`/`round`/`widecg`/`highdr`/输入设备族/`b+` BCP47；未知 token 报 `BadQualifier`。`matches`/`is_better_than` 按 AOSP 优先级顺序子集；`--config` 取值主路径见 D15。
 - **bag 压平与 `?attr` 主题求值**：`flatten_bag`/`eval_theme_attr` 带 visited 集环检测（`BagCycle`/`AttrCycle`），parent 缺失报 `BagMissingParent`；`resolve_attr_value_with_theme` 把求值错误全部捕获降级为 `Unresolved(原因)`，保持不抛错契约。
-- **引用链边界**：`resolve_id` 深度 > 16 输出 `(too deep)`，自引用输出 `(self reference)`；无 visited 集环检测（真环检测仅在 bag/attr 链，见 D6）。
+- **引用链边界**：`resolve_id` / `resolve_id_with_config_depth` 带路径集环检测——路径上重复出现同一 id 即报 `@0x%08x (cycle)`（环闭合处 id），直接自引用仍报 `(self reference)`；环判定先于深度上限，无环但超过 16 跳才报 `(too deep)`。两条路径与 `flatten_bag` / `eval_theme_attr` 的 visited 集语义同构。
 - **回编**：`encode`（AXML 格式级）重建字符串池（保留编码与顺序）、resource map、元素/属性/CDATA；不重建 namespace 声明 chunk（`AxmlDoc` 不保留前缀与声明位置）；样式块/厂商变体显式拒绝（`VendorVariant`），不静默丢信息；往返律 `parse(encode(doc))` ≡ 规范化 `doc`。`encode_arsc`（ARSC 值级）默认 dense 布局写出口径；sparse/offset16/compact 显式拒绝（`BadTable`）；往返律 `parse_arsc(encode_arsc(t))` ≡ normalize(t)，不保证与 aapt2 字节一致；config 回写见 D14。
-- **黄金规范化口径**：hex 渲染用 `hex_min` 最小宽度语义（高位非零输出更多数位）；定点 `fixed6` 六位；fraction **不乘 100**（与 aapt2 dump 一致）；动态引用保持 `(dynamic)`/`Unresolved`；引用链深度 > 16 输出 `(too deep)`。
+- **黄金规范化口径**：hex 渲染用 `hex_min` 最小宽度语义（高位非零输出更多数位）；定点 `fixed6` 六位；fraction **不乘 100**（与 aapt2 dump 一致）；动态引用保持 `(dynamic)`/`Unresolved`；引用链成环输出 `(cycle)`、无环超深输出 `(too deep)`。
 - **LF 教训一句**：`.gitattributes`（`* text=auto eol=lf`）锁定文本一律 LF——2026-11-27 曾因 Windows 检出 CRLF 使 `tests/cli-golden/` 22 个基线逐字节比较误红（commit d7288b2 修复，非代码缺陷）。
 
 ## 6. 测试体系
@@ -167,7 +167,7 @@ fixture 体系（12 文件，账本见 `tests/ASSETS.md` §1）：base 对与 `t
 | `fixtures_test.mbt`「golden axml tree framework-res [SKIPPED: tree/pool 黄金过大未登记]」 | 规范化黄金体积过大未内嵌；sem 差分已启用 |
 | `fixtures_test.mbt`「axml L3 device [SKIPPED: 本轮不执行真机测试]」 | 需真机 + adb 样本；R runner 启用条件 |
 
-当前计数（2026-11-30 实测）：`moon test` wasm/native 各 **171/171**（failed 0，同套用例）+ 3 `#skip`；L1 截断扫描 9188（fixture）+ 343（W8/W9 编码产物）例、位翻转 564 例、变异 1050 例；错误变体簿记 20/20。
+当前计数（2026-12-07 实测）：`moon test` wasm/native 各 **176/176**（failed 0，同套用例）+ 3 `#skip`；L1 截断扫描 9188（fixture）+ 343（W8/W9 编码产物）例、位翻转 564 例、变异 1050 例；错误变体簿记 20/20。
 
 ## 7. 构建、CI 与复验入口
 
@@ -182,8 +182,8 @@ CI（`.github/workflows/ci.yml`，官方 latest 工具链策略——安装完�
 ```powershell
 moon check --deny-warn
 moon build
-moon test                    # 171/171 + 3 #skip（wasm）
-moon test --target native    # 171/171 + 3 #skip（native）
+moon test                    # 176/176 + 3 #skip（wasm）
+moon test --target native    # 176/176 + 3 #skip（native）
 moon run tools/check_fixtures   # registered=12 embedded=9 failures=0
 moon fmt --check
 moon info

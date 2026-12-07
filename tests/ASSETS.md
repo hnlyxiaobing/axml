@@ -64,7 +64,7 @@ STR|i|text
 - hex 渲染用 `hex_min` 最小宽度语义（高位非零输出更多数位）
 - 定点数 `fixed6` 六位；fraction **不乘 100**（与 aapt2 dump 一致）
 - 动态引用保持原样（`(dynamic)` / `Unresolved`）
-- 引用链深度 > 16 输出 `(too deep)`；无 visited 环检测
+- 引用链成环输出 `(cycle)`（环闭合处 id）；无环但超过 16 跳输出 `(too deep)`
 
 ## 4. SKIPPED 用例显式清单（永不计入通过）
 

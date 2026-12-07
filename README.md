@@ -10,7 +10,7 @@
 - AXML 格式级回编 `encode`（字符串池 / resource map / 元素 / 属性 / CDATA，语义往返）
 - `resources.arsc` 全链：package / typeSpec / type entry / 字符串池，bag 压平，`?attr` 主题求值
 - `resources.arsc` 值级回编 `encode_arsc`（dense 布局语义往返；sparse/offset16/compact 显式拒绝）
-- qualifier 匹配与 aapt2 式最优匹配；引用链深度上限 + 自引用检查（bag/attr 链带环检测）
+- qualifier 匹配与 aapt2 式最优匹配；引用链深度上限 + 路径集环检测（引用链 / bag / attr 链均判环）
 - `--config` 设备限定符取值（`from_qualifiers_ext` + `resolve_attr_value_with_config`）
 - 主题感知联合解析（`resolve_attr_value_with_theme` / `eval_theme_attr`）
 - 动态引用映射视图（`dynamic_ref_view`，暴露映射事实、不改写）
@@ -75,7 +75,7 @@ AT|1|application|http://schemas.android.com/apk/res/android|label|Fx 多维
 
 - 记录行契约：`EL|depth|ns|name`、`AT|depth|elem|ns|name|value`、`SEM|key|value`、`POOL|count`、`STR|i|text`（完整规范化口径见 `tests/ASSETS.md` §3）。
 - 退出码：0=成功；1=解析或 I/O 错误；2=用法错误。
-- `--view tree`（默认）输出元素树与 typed 属性；`--view sem` 输出 package/versionCode/versionName/minSdk/targetSdk/label/activity/permission 等语义字段；`--view pool` 输出字符串池计数与内容。
+- `--view tree`（默认）输出元素树与 typed 属性；`--view sem` 输出 package/versionCode/versionName/minSdk/targetSdk/label/activity/exported/permission 等语义字段（label 与 tree 视图同源解析，`--resolve` 时还原引用型 label；exported 按 AOSP 默认规则列导出组件（显式 `android:exported` 优先；缺省时 activity/service/receiver 看是否声明 intent-filter，provider 看 targetSdkVersion 是否 < 17））；`--view pool` 输出字符串池计数与内容。
 - `--entry <name>` 指定 APK 内条目（默认 AndroidManifest.xml）；`--resolve --arsc <file>` 把资源引用解析为可读值；`--config <qualifiers>` 按设备限定符最优匹配取值（仅与 `--resolve` 同用）；`--json` 输出单行 JSON（stdout），错误信息一律走 stderr。
 - APK 直读：对 `.apk` 输入自动取清单条目，输出与裸 AXML dump 一致；CLI 不做 CRC 校验、不输出容器完整性结论。
 - L4 CLI 场景 E2E：`cmd/cli/cli_e2e_test.mbt` 在 `moon test` 内原生承载（18 例，退出码 0/1/2 矩阵 + 记录行冻结 + APK 直读）；字节冻结基线 `tests/cli-golden/`（22 场景）由 `cmd/cli/cli_golden_test.mbt` 逐字节比较。
@@ -83,7 +83,7 @@ AT|1|application|http://schemas.android.com/apk/res/android|label|Fx 多维
 
 ## 测试与持续集成
 
-- 常驻：`moon test` 171/171（2026-11-30 实测；wasm 与 native 同套用例，各 171/171）+ 3 个显式 `#skip`（清单与等价覆盖见 `docs/ACCEPTANCE.md` §3）。
+- 常驻：`moon test` 176/176（2026-12-07 实测；wasm 与 native 同套用例，各 176/176）+ 3 个显式 `#skip`（清单与等价覆盖见 `docs/ACCEPTANCE.md` §3）。
 - 五门禁本机复验全部 EXIT 0（check --deny-warn / build / test / fmt --check / info + 快照 diff）；复验命令见 `docs/ARCHITECTURE.md` §7。
 - CI（`.github/workflows/ci.yml`）：five-gates（check --deny-warn → build → test → `moon run tools/check_fixtures` → fmt --check → info + 快照 diff）+ 独立 job l5-dual-target（`moon test --target native`）；工具链跟随官方 latest。
 - 云端 GitHub Actions 上 five-gates 与 l5-dual-target 近期全绿（run 记录见 `docs/ACCEPTANCE.md`）。

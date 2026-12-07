@@ -2,6 +2,23 @@
 
 > 登记开发计划各工作包合入：日期 / 工作包 / 新增 pub 声明 / 快照 diff 结论 / 测试增量
 
+## 2026-12-07 · 验收整改：sem 引用型 label、引用链环检测、导出组件
+
+| 项 | 值 |
+|---|---|
+| 变更范围 | `arsc.mbt` / `arsc_match.mbt`（引用链环检测）；`cmd/cli/render.mbt` / `cmd/cli/cli.mbt`（sem label 与 exported）；测试与基线 |
+| 新增 pub 声明 | 无（5 个 `pkg.generated.mbti` 零 diff） |
+| 快照 diff 结论 | 零 diff |
+| 测试增量 | 171 → 176（新增 `arsc_cycle_test.mbt` 3 例 + `cmd/cli` L4 sem 2 例）；wasm / native 各 176/176 |
+
+整改三条（均先复现后修复）：
+
+- **sem 漏掉引用型应用标签**（旧 D8）：`sem_info` 原走 `attr_raw` 只取 `raw_value` 字面量，`android:label="@string/…"` 时整行缺失（fx-config 实跑：tree 输出 `label|Fx Multidex`，sem 无 `SEM|label|`）。改为与 tree 视图同源走 `attr_value`：`--resolve` 时解析为可读值，未开启时保留 `@0x%08x` 原值。
+- **间接引用环与普通深链不可区分**（旧 D6）：`resolve_id_depth` / `resolve_id_with_config_depth` 原只有 `depth > 16` 上限与直接自引用检查，2/3 节点间接环与 19 跳无环深链一律报 `(too deep)`。改为路径集环检测且环判定先于深度上限：成环报 `@0x%08x (cycle)`（环闭合处 id），`(too deep)` 现在只表示「无环但超过 16 跳」；与 `flatten_bag` / `eval_theme_attr` 的 visited 集语义同构。
+- **清单分析能力未兑现**：申报书 §4 场景 1 声明「可读 label」与「识别导出组件」，sem 视图两者皆缺。label 见上；新增 `SEM|exported|<kind>:<name>`（kind ∈ activity/service/receiver/provider），判据为显式 `android:exported` 优先；缺省时 activity / service / receiver / activity-alias 看是否声明 intent-filter，provider 看 `targetSdkVersion` 是否 < 17（AOSP 默认规则）。只暴露清单事实，不做风险判断（守 A3）。
+
+基线与文档同步：`tests/cli-golden/` 的 `views-sem` / `views-json-sem` / `errors-help-top` / `errors-help-dump` 四条按新输出更新；`docs/ARCHITECTURE.md` D6/D8 与 §5、`tests/ASSETS.md` §3、`README.md`、`docs/ACCEPTANCE.md` 同步为现状语义。
+
 ## 2026-11-30 · 0.1.3 发布记录（文档口径一致性修复）
 
 | 项 | 值 |
