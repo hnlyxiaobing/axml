@@ -2,6 +2,20 @@
 
 > 登记开发计划各工作包合入：日期 / 工作包 / 新增 pub 声明 / 快照 diff 结论 / 测试增量
 
+## 2026-12-07 · 0.1.4 发布记录（验收整改三条）
+
+| 项 | 值 |
+|---|---|
+| 发布源提交 | `0e2f87bc04be7c839abdac14f054bc5108874392`（`chore(release): bump version to 0.1.4`），标签 `v0.1.4`（tag 对象 `2c275c6bfa721f790b751c17ac9a430c26a4c9f2`） |
+| 发布包 | `hnlyxiaobing/axml@0.1.4`：85 文件 / 282,309 B / SHA-256 `786dea903d8d2496291f16c998b13cbcfad9ff7006d6a3ed74b72e804a544440` |
+| 发布复核 | `moon publish --dry-run` Check passed → `moon publish` Server 200 OK |
+| 下载复核 | GET `https://download.mooncakes.io/user/hnlyxiaobing/axml/0.1.4.zip` → HTTP 200；下载包与本地 `moon publish` 产物 SHA-256 逐字节一致 |
+| 安装复核 | 干净临时项目 `moon add hnlyxiaobing/axml@0.1.4` 解析到 0.1.4，EXIT 0；`moon check` EXIT 0 |
+| 变更范围 | 下方「验收整改」三条（引用链环检测、sem 引用型 label、导出组件）+ 版本升级；`moon test` 176/176（wasm / native），`check_fixtures` registered=12 embedded=9 failures=0 |
+| 云端 CI | `0e2f87b`：master run 47790878767 与 tag `v0.1.4` run 47790887271 均 conclusion success |
+| 旧版状态 | 0.1.3 / 0.1.2 / 0.1.1 保持可用；0.1.0 已弃用 |
+| 冻结 | 发布源始终为 `v0.1.4` / `0e2f87b`；HEAD 为纯留痕回填提交；HEAD == origin/master |
+
 ## 2026-12-07 · 验收整改：sem 引用型 label、引用链环检测、导出组件
 
 | 项 | 值 |

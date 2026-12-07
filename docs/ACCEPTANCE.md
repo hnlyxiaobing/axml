@@ -1,6 +1,6 @@
 # axml · 验收自证清单（ACCEPTANCE）
 
-> 文档边界声明：本文件只引用本仓库内路径；所有数字均附命令与日期（以 2026-11-30 本机实测为准）；发布与云端 CI 的最终提交号/run 号/包哈希已于 2026-11-30 回填完毕。
+> 文档边界声明：本文件只引用本仓库内路径；所有数字均附命令与日期（以 2026-12-07 本机实测为准）；发布与云端 CI 的最终提交号/run 号/包哈希已于 2026-12-07 回填完毕。
 
 ## 1. 逐条验收自证（R0–R9）
 
@@ -14,10 +14,10 @@
 | R5 | 使用持续集成工具且覆盖检查、构建、测试 | `.github/workflows/ci.yml`：five-gates + Gate 3b + l5-dual-target（native 复跑同套用例） | GitHub Actions 云端运行（run 记录见 §4） | 符合 |
 | R6 | 至少提供一个可运行示例或最小样例 | `README.md` 五分钟上手：fx-config fixture 对（`tools/genconfig` 确定性生成，账本见 `tests/ASSETS.md` §1） | 照抄命令，EXIT 0 | 符合 |
 | R7 | 提供覆盖核心功能路径的完整测试 | `docs/ARCHITECTURE.md` §6：L0–L5 分层、176/176 + 3 `#skip`（本文 §3） | `moon test`（wasm/native 同套用例） | 符合 |
-| R8 | 发布到 mooncakes.io | `hnlyxiaobing/axml@0.1.3`（发布记录见 §5） | `moon add hnlyxiaobing/axml@0.1.3` | 符合 |
+| R8 | 发布到 mooncakes.io | `hnlyxiaobing/axml@0.1.4`（发布记录见 §5） | `moon add hnlyxiaobing/axml@0.1.4` | 符合 |
 | R9 | 使用 OSI 认可的开源许可证，参考/移植需符合原许可证 | `LICENSE`（Apache-2.0，版权行 `Copyright 2026 hnlyxiaobing`）；`NOTICE`（AOSP `ResourceTypes.h`/`LoadedArsc.cpp` 规范参照归属 Apache-2.0、apktool 行为参照无代码拷贝）；fixture 逐类归属见 `tests/ASSETS.md` §1 | 阅读 `LICENSE` / `NOTICE` | 符合 |
 
-判定口径：每条要求的证据、复现命令与结论全部落在仓库内；数字以 2026-11-30 实测为准。
+判定口径：每条要求的证据、复现命令与结论全部落在仓库内；数字以 2026-12-07 实测为准。
 
 ## 2. 预期使用场景与核心能力兑现
 
@@ -98,7 +98,7 @@ moonc v1.0.0-rc1+3c0520448 (2026-11-26)
 moonrun 0.1.20261126 (ccd306a 2026-11-26)
 ```
 
-CI 工具链策略：官方 latest（`cli.moonbitlang.com` 仅提供 latest/nightly，版本化产物 403；安装完整性校验替代精确版本断言，见 `.github/workflows/ci.yml` 注释）。云端 five-gates 与 l5-dual-target（native `moon test`）在发布源提交 `46a095a` 与最终 HEAD `a9ed8c1` 上均为 success；最终 run：`https://github.com/hnlyxiaobing/axml/actions/runs/46395767045`（HEAD `a9ed8c1`，2026-11-30，conclusion success），发布源 run：`https://github.com/hnlyxiaobing/axml/actions/runs/46395569170`（`46a095a`，conclusion success）。
+CI 工具链策略：官方 latest（`cli.moonbitlang.com` 仅提供 latest/nightly，版本化产物 403；安装完整性校验替代精确版本断言，见 `.github/workflows/ci.yml` 注释）。云端 five-gates 与 l5-dual-target（native `moon test`）在发布源提交 `0e2f87b` 上均为 success：`https://github.com/hnlyxiaobing/axml/actions/runs/47790878767`（master，conclusion success）、`https://github.com/hnlyxiaobing/axml/actions/runs/47790887271`（tag `v0.1.4`，conclusion success），均为 2026-12-07。
 
 - 本机门禁留痕：`moon fmt --check` EXIT 0（5 包 37 任务）；其余门禁结果与命令见 §3 与 `docs/ARCHITECTURE.md` §7。
 
@@ -106,14 +106,15 @@ CI 工具链策略：官方 latest（`cli.moonbitlang.com` 仅提供 latest/nigh
 
 | 项 | 记录 |
 |---|---|
-| 版本 | `hnlyxiaobing/axml@0.1.3` |
-| 发布源提交 | `887e5ba686eae6368b915ebd061920580572762a`（`chore(release): bump version to 0.1.3`） |
-| git tag | `v0.1.3`（annotated，tag 对象 `a07d8e4a7e60f0a94c42d0281729e8ae11ea53ea` → 发布源；本仓库第三个 git tag） |
-| 发布包 SHA-256 | `4eccdd506f54c21e6c28f9d31781ddcf77c0ec47d6ddad2f88de13edf0728fa5`（84 文件 / 276,179 B；GET `https://download.mooncakes.io/user/hnlyxiaobing/axml/0.1.3.zip` → HTTP 200，下载包 SHA-256 与本地 `moon publish` 产物一致） |
-| 冷检出复核 | 干净临时项目 `moon add hnlyxiaobing/axml@0.1.3` 解析到 0.1.3，EXIT 0；包内含 `docs/ARCHITECTURE.md` / `docs/ACCEPTANCE.md` / `docs/CHANGELOG.md` / `tests/ASSETS.md` / `NOTICE` / `LICENSE` / `README.md`，无已删文档与临时产物 |
-| 冻结记录 | 最终冻结 HEAD 为纯留痕提交（本文件所在提交；发布源始终为标签 `v0.1.3` / commit `887e5ba`）；`git rev-parse HEAD` == `git rev-parse origin/master`；`git status --short` 为空；云端 `five-gates` 与 `l5-dual-target` 全绿（GitHub Actions 页面可核验） |
+| 版本 | `hnlyxiaobing/axml@0.1.4` |
+| 发布源提交 | `0e2f87bc04be7c839abdac14f054bc5108874392`（`chore(release): bump version to 0.1.4`） |
+| git tag | `v0.1.4`（annotated，tag 对象 `2c275c6bfa721f790b751c17ac9a430c26a4c9f2` → 发布源；本仓库第四个 git tag） |
+| 发布包 SHA-256 | `786dea903d8d2496291f16c998b13cbcfad9ff7006d6a3ed74b72e804a544440`（85 文件 / 282,309 B；GET `https://download.mooncakes.io/user/hnlyxiaobing/axml/0.1.4.zip` → HTTP 200，下载包 SHA-256 与本地 `moon publish` 产物一致） |
+| 冷检出复核 | 干净临时项目 `moon add hnlyxiaobing/axml@0.1.4` 解析到 0.1.4，EXIT 0；`moon check` EXIT 0；包内含 `docs/ARCHITECTURE.md` / `docs/ACCEPTANCE.md` / `docs/CHANGELOG.md` / `tests/ASSETS.md` / `NOTICE` / `LICENSE` / `README.md` 与新增 `arsc_cycle_test.mbt`，无已删文档与临时产物 |
+| 冻结记录 | 发布源始终为标签 `v0.1.4` / commit `0e2f87b`；本文件所在提交为纯留痕回填提交；`git rev-parse HEAD` == `git rev-parse origin/master`；`git status --short` 为空；云端 `five-gates` 与 `l5-dual-target` 在 `0e2f87b` 上全绿（run 见 §4） |
 
-- 上一版 0.1.2 保持可用，0.1.1 亦可用；0.1.0 已弃用（曾随包分发未清权样本 `tvshell-debug.AndroidManifest.xml`；22 次公开下载无法收回，已在 `NOTICE` 与 `docs/CHANGELOG.md` 如实披露）。
+- 上一版 0.1.3 保持可用，0.1.2 / 0.1.1 亦可用；0.1.0 已弃用（曾随包分发未清权样本 `tvshell-debug.AndroidManifest.xml`；22 次公开下载无法收回，已在 `NOTICE` 与 `docs/CHANGELOG.md` 如实披露）。
+- 上一版 0.1.3 发布复核（2026-11-30）：`moon publish` EXIT 0（Server 200 OK）；发布包 84 文件 / 276,179 B，SHA-256 `4eccdd506f54c21e6c28f9d31781ddcf77c0ec47d6ddad2f88de13edf0728fa5`，对应代码提交 `887e5ba`（tag `v0.1.3`）；下载包与本地产物 SHA-256 一致，隔离目录 `moon add hnlyxiaobing/axml@0.1.3` 解析到 0.1.3（EXIT 0）。
 - 上一版 0.1.1 发布复核（2026-11-30）：`moon publish` EXIT 0（Server 200 OK）；发布包 SHA-256 `9b11f6598a659767d4dbdaa5192a737e4d0a1a095906473af6cf6b386654ac97`，对应代码提交 `a72214e`；隔离目录 `moon add hnlyxiaobing/axml` 解析到 0.1.1（EXIT 0），注册表缓存 zip SHA-256 与发布包一致，包内零 `tvshell-debug.AndroidManifest.xml`、含 `NOTICE`。
 - 资产处置：`tvshell-debug.AndroidManifest.xml` 已全量移除；替代样本 `fx-rich.AndroidManifest.xml` 由 `tools/genconfig` 确定性生成（账本见 `tests/ASSETS.md` §1）；`tvshell-debug.resources.arsc` 为与 `base.resources.arsc` 同字节的受控自建文件（保留，登记注明）。
 - 残留披露：`enc_pack_locale` 的 3 位 locale 压缩编码仅与本库 `unpack_locale` 自洽，未与 aapt2 真实产物差分（现有真实 fixture 均为 2 位 ASCII locale）。
