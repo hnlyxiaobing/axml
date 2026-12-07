@@ -30,7 +30,7 @@
 作为库（MoonBit 包管理器）：
 
 ```bash
-moon add hnlyxiaobing/axml@0.1.3
+moon add hnlyxiaobing/axml@0.1.4
 ```
 
 - 要求工具链 `moonc >= 1.0.0-rc1`。
@@ -92,7 +92,7 @@ AT|1|application|http://schemas.android.com/apk/res/android|label|Fx 多维
 
 ## 发布
 
-发布到 mooncakes.io：`hnlyxiaobing/axml@0.1.3`（安装见上文）。上一版 0.1.2 保持可用，0.1.1 亦可用，0.1.0 已弃用。发布记录与资产处置见 `docs/ACCEPTANCE.md` §5。
+发布到 mooncakes.io：`hnlyxiaobing/axml@0.1.4`（安装见上文）。上一版 0.1.3 保持可用，0.1.2 / 0.1.1 亦可用，0.1.0 已弃用。发布记录与资产处置见 `docs/ACCEPTANCE.md` §5。
 
 ---
 
