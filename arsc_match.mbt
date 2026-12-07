@@ -738,15 +738,24 @@ fn ResTable::lookup_best(
 ///|
 /// 带深度的引用解析（配置感知版）：与 `resolve_id_depth` 同构，但每级查找
 /// 使用 `lookup_best`（`lookup_with` 命中优先，回退默认配置优先）。
+/// 环判定先于深度上限，结局三分：终点值 / `(cycle)` / `(too deep)`。
 fn ResTable::resolve_id_with_config_depth(
   self : ResTable,
   id : UInt32,
   device : ResConfig,
   depth : Int32,
+  path : Array[UInt32],
 ) -> String {
-  if depth > 16 {
-    return "@0x\{hex8(id)} (too deep)"
+  if path.contains(id) {
+    return "@0x\{hex8(id)} (cycle)"
   }
+  if depth > 16 {
+    return match self.ref_chain_closing_id_with_config(id, device, path) {
+      Some(closing) => "@0x\{hex8(closing)} (cycle)"
+      None => "@0x\{hex8(id)} (too deep)"
+    }
+  }
+  path.push(id)
   match self.lookup_best(id, device) {
     None => "@0x\{hex8(id)}"
     Some(hit) =>
@@ -757,13 +766,45 @@ fn ResTable::resolve_id_with_config_depth(
               if v.data == id {
                 "@0x\{hex8(id)} (self reference)"
               } else {
-                self.resolve_id_with_config_depth(v.data, device, depth + 1)
+                self.resolve_id_with_config_depth(
+                  v.data,
+                  device,
+                  depth + 1,
+                  path,
+                )
               }
             DynamicReference =>
-              "\{self.resolve_id_with_config_depth(v.data, device, depth + 1)} (dynamic)"
+              "\{self.resolve_id_with_config_depth(v.data, device, depth + 1, path)} (dynamic)"
             _ => self.format_value(v)
           }
         Complex(_) => "@\{hit.type_name}/\{hit.entry_name}"
+      }
+  }
+}
+
+///|
+/// 沿引用链只判终止性（配置感知版）：命中路径集即环并返回环闭合处 id。
+fn ResTable::ref_chain_closing_id_with_config(
+  self : ResTable,
+  id : UInt32,
+  device : ResConfig,
+  path : Array[UInt32],
+) -> UInt32? {
+  if path.contains(id) {
+    return Some(id)
+  }
+  path.push(id)
+  match self.lookup_best(id, device) {
+    None => None
+    Some(hit) =>
+      match hit.entry.value {
+        Simple(v) =>
+          match v.data_type {
+            Reference | DynamicReference =>
+              self.ref_chain_closing_id_with_config(v.data, device, path)
+            _ => None
+          }
+        Complex(_) => None
       }
   }
 }
@@ -783,7 +824,7 @@ fn try_resolve_raw_ref_with_config(
         match table.lookup_best(id, device) {
           Some(_) =>
             Some({
-              text: table.resolve_id_with_config_depth(id, device, 0),
+              text: table.resolve_id_with_config_depth(id, device, 0, []),
               id: Some(id),
               origin: FromId,
             })
@@ -802,7 +843,7 @@ fn try_resolve_raw_ref_with_config(
         match table.find_id(type_name, entry_name) {
           Some(id) =>
             Some({
-              text: table.resolve_id_with_config_depth(id, device, 0),
+              text: table.resolve_id_with_config_depth(id, device, 0, []),
               id: Some(id),
               origin: FromName,
             })
@@ -840,9 +881,9 @@ pub fn resolve_attr_value_with_config(
         Some(_) =>
           {
             text: if dt is DynamicReference || dt is DynamicAttribute {
-              "\{table.resolve_id_with_config_depth(id, device, 0)} (dynamic)"
+              "\{table.resolve_id_with_config_depth(id, device, 0, [])} (dynamic)"
             } else {
-              table.resolve_id_with_config_depth(id, device, 0)
+              table.resolve_id_with_config_depth(id, device, 0, [])
             },
             id: Some(id),
             origin: if dt is DynamicReference || dt is DynamicAttribute {

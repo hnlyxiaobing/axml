@@ -485,28 +485,39 @@ fn ResTable::format_ref(self : ResTable, id : UInt32) -> String {
 }
 
 ///|
-/// 资源 id → 人类可读值：跟随引用链到最终值（**无环检测**，深度上限 16 保护）。
+/// 资源 id → 人类可读值：跟随引用链到最终值。
 ///
-/// - 简单值：返回 `format_value` 文本（字符串直接是其值，如 `app_name` → `MyApp`）。
-/// - 引用：递归解析；超深（> 16）以 `@0x%08x (too deep)` 标注。**无 visited 集环检测**——
-///   引用链环检测仅 bag/attr 链（`flatten_bag` / `eval_theme_attr`）覆盖；单表引用链
-///   若成环则依赖深度上限保护。
-/// - 复杂条目（bag）：渲染为 `@type/name`（bag 无法压平成单一文本，属文档化降级）。
-/// - 未命中：`@0x%08x`。**不抛错**——全部缺口以文本如实标注。
+/// 引用链在函数图上行走（每个 id 至多一条出边），因此结局只有三类，输出必须互斥可区分：
+/// - 走到终点 → `format_value` 文本（简单值直接是值；bag 渲染为 `@type/name`；未命中 `@0x%08x`）；
+/// - 路径上重复出现同一 id → 引用链成环，`@0x%08x (cycle)`（id 为环闭合处）；
+///   直接自引用仍报 `(self reference)`；
+/// - 无环但超过 16 跳 → `@0x%08x (too deep)`。
+///
+/// 环判定先于深度上限：路径集命中是精确判据，深度上限只是取值预算，不再兼任环检测
+/// （旧口径把间接环与普通深链一并报成 `(too deep)`，二者不可区分）。
+/// **不抛错**——全部缺口以文本如实标注。
 pub fn ResTable::resolve_id(self : ResTable, id : UInt32) -> String {
-  self.resolve_id_depth(id, 0)
+  self.resolve_id_depth(id, 0, [])
 }
 
 ///|
-/// 带深度的引用解析。
+/// 带深度与路径集的引用解析；`path` 收集当前链上已访问的 id。
 fn ResTable::resolve_id_depth(
   self : ResTable,
   id : UInt32,
   depth : Int32,
+  path : Array[UInt32],
 ) -> String {
-  if depth > 16 {
-    return "@0x\{hex8(id)} (too deep)"
+  if path.contains(id) {
+    return "@0x\{hex8(id)} (cycle)"
   }
+  if depth > 16 {
+    return match self.ref_chain_closing_id(id, path) {
+      Some(closing) => "@0x\{hex8(closing)} (cycle)"
+      None => "@0x\{hex8(id)} (too deep)"
+    }
+  }
+  path.push(id)
   match self.lookup(id) {
     None => "@0x\{hex8(id)}"
     Some(hit) =>
@@ -517,13 +528,41 @@ fn ResTable::resolve_id_depth(
               if v.data == id {
                 "@0x\{hex8(id)} (self reference)"
               } else {
-                self.resolve_id_depth(v.data, depth + 1)
+                self.resolve_id_depth(v.data, depth + 1, path)
               }
             DynamicReference =>
-              "\{self.resolve_id_depth(v.data, depth + 1)} (dynamic)"
+              "\{self.resolve_id_depth(v.data, depth + 1, path)} (dynamic)"
             _ => self.format_value(v)
           }
         Complex(_) => "@\{hit.type_name}/\{hit.entry_name}"
+      }
+  }
+}
+
+///|
+/// 沿引用链只判终止性（不取值）：命中路径集即环并返回环闭合处 id；
+/// 走到非引用条目、bag 或未命中即返回 `None`（无环）。
+/// 与 `flatten_bag` 的 parent 链同构：visited 集即终止性保证。
+fn ResTable::ref_chain_closing_id(
+  self : ResTable,
+  id : UInt32,
+  path : Array[UInt32],
+) -> UInt32? {
+  if path.contains(id) {
+    return Some(id)
+  }
+  path.push(id)
+  match self.lookup(id) {
+    None => None
+    Some(hit) =>
+      match hit.entry.value {
+        Simple(v) =>
+          match v.data_type {
+            Reference | DynamicReference =>
+              self.ref_chain_closing_id(v.data, path)
+            _ => None
+          }
+        Complex(_) => None
       }
   }
 }
