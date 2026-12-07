@@ -7,4 +7,5 @@ out|SEM|minSdk|21
 out|SEM|targetSdk|30
 out|SEM|label|MyApp
 out|SEM|activity|com.example.app.MainActivity
+out|SEM|exported|activity:com.example.app.MainActivity
 out|SEM|permission|android.permission.INTERNET

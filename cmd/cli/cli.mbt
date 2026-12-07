@@ -23,7 +23,7 @@ fn usage_text() -> String {
     "  \{tool_name} dump <apk|axml文件> [--view tree|sem|pool] [--entry <name>]",
     "      [--resolve] [--arsc <resources.arsc>] [--config <qualifiers>] [--json]",
     "      tree（默认）：manifest 树，EL|depth|ns|name + AT|depth|elem|ns|name|value",
-    "      sem：语义摘要，SEM|package/versionCode/versionName/minSdk/targetSdk/label/activity/permission",
+    "      sem：语义摘要，SEM|package/versionCode/versionName/minSdk/targetSdk/label/activity/exported/permission",
     "      pool：字符串池，POOL|count + STR|i|text",
     "      --entry <name> 指定 APK 内的 AXML 条目（默认 AndroidManifest.xml）",
     "      --resolve 把资源引用解析为人类可读值（@string/app_name → MyApp；",
@@ -270,10 +270,23 @@ fn cmd_dump_core(
         first = false
         ps = ps + p
       }
+      let exported : Array[String] = []
+      for x in info.exported {
+        exported.push(json_escape(x))
+      }
+      let mut xs = ""
+      first = true
+      for x in exported {
+        if !first {
+          xs = xs + ","
+        }
+        first = false
+        xs = xs + x
+      }
       let label = if info.has_label { json_escape(info.label) } else { "null" }
       out_line(
         sink,
-        "{\"tool\":\"\{tool_name}\",\"file\":\{json_escape(opts.in_path)},\"view\":\"sem\",\"package\":\{json_escape(info.pkg_name)},\"version_code\":\{json_escape(info.version_code)},\"version_name\":\{json_escape(info.version_name)},\"min_sdk\":\{json_escape(info.min_sdk)},\"target_sdk\":\{json_escape(info.target_sdk)},\"label\":\{label},\"activity\":\{json_escape(info.activity)},\"permissions\":[\{ps}]}",
+        "{\"tool\":\"\{tool_name}\",\"file\":\{json_escape(opts.in_path)},\"view\":\"sem\",\"package\":\{json_escape(info.pkg_name)},\"version_code\":\{json_escape(info.version_code)},\"version_name\":\{json_escape(info.version_name)},\"min_sdk\":\{json_escape(info.min_sdk)},\"target_sdk\":\{json_escape(info.target_sdk)},\"label\":\{label},\"activity\":\{json_escape(info.activity)},\"exported\":[\{xs}],\"permissions\":[\{ps}]}",
       )
     } else {
       let strings : Array[String] = []

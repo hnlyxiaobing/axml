@@ -15,6 +15,7 @@ priv struct SemInfo {
   has_label : Bool
   activity : String
   permissions : Array[String]
+  exported : Array[String]
 }
 
 ///|
@@ -32,17 +33,72 @@ fn attr_str(ctx : RefCtx, n : @axml.XmlNode, name : String) -> String? {
 }
 
 ///|
-/// 只取字符串字面量原值（raw_value）。
-fn attr_raw(n : @axml.XmlNode, name : String) -> String? {
-  let mut res : String? = None
+/// 节点是否声明了至少一个 `<intent-filter>`。
+fn has_intent_filter(doc : @axml.AxmlDoc, n : @axml.XmlNode) -> Bool {
   let mut found = false
-  for a in n.attrs() {
-    if a.name == name && !found {
+  for ci in n.children {
+    if doc.nodes.at(ci).name == "intent-filter" {
       found = true
-      res = a.raw_value
+    }
+  }
+  found
+}
+
+///|
+/// 清单组件元素名 → 组件类别（`activity-alias` 归入 activity）；非组件返回 `None`。
+fn component_kind(name : String) -> String? {
+  match name {
+    "activity" | "activity-alias" => Some("activity")
+    "service" => Some("service")
+    "receiver" => Some("receiver")
+    "provider" => Some("provider")
+    _ => None
+  }
+}
+
+///|
+/// 取节点上第一个同名属性的整型原值（IntDec / IntHex）；不存在或非整型返回 `None`。
+fn attr_int(n : @axml.XmlNode, name : String) -> Int32? {
+  let mut res : Int32? = None
+  for a in n.attrs() {
+    if a.name == name && res is None {
+      match a.value_type {
+        IntDec | IntHex => res = Some(a.raw_data.reinterpret_as_int())
+        _ => ()
+      }
     }
   }
   res
+}
+
+///|
+/// 组件是否导出。显式 `android:exported`（布尔型）优先；缺省时按 AOSP 默认规则：
+/// activity / service / receiver / activity-alias 以「是否声明 intent-filter」为默认；
+/// provider 不看 intent-filter，其默认由 `target_sdk` 决定（>= 17 为 false，否则 true）。
+/// 只暴露清单事实，不做风险判断。
+fn is_exported(
+  doc : @axml.AxmlDoc,
+  n : @axml.XmlNode,
+  target_sdk : Int32?,
+) -> Bool {
+  let mut explicit : Bool? = None
+  for a in n.attrs() {
+    if a.name == "exported" && explicit is None && a.value_type is IntBoolean {
+      explicit = Some(a.raw_data != 0U)
+    }
+  }
+  match explicit {
+    Some(v) => v
+    None =>
+      if n.name == "provider" {
+        match target_sdk {
+          Some(v) => v < 17
+          None => false
+        }
+      } else {
+        has_intent_filter(doc, n)
+      }
+  }
 }
 
 ///|
@@ -81,7 +137,9 @@ fn resolve_activity(pkg : String, raw : String) -> String {
 }
 
 ///|
-/// 语义字段提取（sem 记录行口径，见 tests/ASSETS.md §3；label 仅取字符串字面量）。
+/// 语义字段提取（sem 记录行口径，见 tests/ASSETS.md §3）。
+/// 属性值一律经 `attr_value` 渲染，与 tree 视图同源：`--resolve` 时引用型取值
+/// 解析为可读值，未开启时保留 `@0x%08x` 原值——sem 不得比 tree 少输出同一属性。
 fn sem_info(ctx : RefCtx, doc : @axml.AxmlDoc) -> SemInfo raise @axml.AxmlError {
   let mut pkg = ""
   let mut vc = ""
@@ -92,6 +150,7 @@ fn sem_info(ctx : RefCtx, doc : @axml.AxmlDoc) -> SemInfo raise @axml.AxmlError 
   let mut has_label = false
   let mut act = ""
   let perms : Array[String] = []
+  let exported : Array[String] = []
   for e in doc.elements() {
     if e.name == "manifest" && pkg == "" {
       pkg = opt_str(attr_str(ctx, e, "package"))
@@ -101,7 +160,7 @@ fn sem_info(ctx : RefCtx, doc : @axml.AxmlDoc) -> SemInfo raise @axml.AxmlError 
       min_sdk = opt_str(attr_str(ctx, e, "minSdkVersion"))
       tgt_sdk = opt_str(attr_str(ctx, e, "targetSdkVersion"))
     } else if e.name == "application" && !has_label {
-      match attr_raw(e, "label") {
+      match attr_str(ctx, e, "label") {
         Some(v) => {
           label = v
           has_label = true
@@ -119,6 +178,26 @@ fn sem_info(ctx : RefCtx, doc : @axml.AxmlDoc) -> SemInfo raise @axml.AxmlError 
       }
     }
   }
+  // 第二遍：导出组件依赖已收集的 package / targetSdkVersion，避免元素顺序依赖。
+  let mut target_sdk : Int32? = None
+  for e in doc.elements() {
+    if e.name == "uses-sdk" && target_sdk is None {
+      target_sdk = attr_int(e, "targetSdkVersion")
+    }
+  }
+  for e in doc.elements() {
+    match component_kind(e.name) {
+      Some(kind) =>
+        if is_exported(doc, e, target_sdk) {
+          exported.push(
+            kind +
+            ":" +
+            resolve_activity(pkg, opt_str(attr_str(ctx, e, "name"))),
+          )
+        }
+      None => ()
+    }
+  }
   SemInfo::{
     pkg_name: pkg,
     version_code: vc,
@@ -129,6 +208,7 @@ fn sem_info(ctx : RefCtx, doc : @axml.AxmlDoc) -> SemInfo raise @axml.AxmlError 
     has_label,
     activity: act,
     permissions: perms,
+    exported,
   }
 }
 
@@ -146,6 +226,9 @@ fn sem_lines(s : SemInfo) -> Array[String] {
   }
   if s.activity != "" {
     out.push("SEM|activity|\{s.activity}")
+  }
+  for x in s.exported {
+    out.push("SEM|exported|\{x}")
   }
   for p in s.permissions {
     out.push("SEM|permission|\{p}")

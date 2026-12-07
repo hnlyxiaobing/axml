@@ -6,7 +6,7 @@ out|axml-cli —— 二进制 AXML / APK 清单工具（hnlyxiaobing/axml 公开
   axml-cli dump <apk|axml文件> [--view tree|sem|pool] [--entry <name>]
       [--resolve] [--arsc <resources.arsc>] [--config <qualifiers>] [--json]
       tree（默认）：manifest 树，EL|depth|ns|name + AT|depth|elem|ns|name|value
-      sem：语义摘要，SEM|package/versionCode/versionName/minSdk/targetSdk/label/activity/permission
+      sem：语义摘要，SEM|package/versionCode/versionName/minSdk/targetSdk/label/activity/exported/permission
       pool：字符串池，POOL|count + STR|i|text
       --entry <name> 指定 APK 内的 AXML 条目（默认 AndroidManifest.xml）
       --resolve 把资源引用解析为人类可读值（@string/app_name → MyApp；

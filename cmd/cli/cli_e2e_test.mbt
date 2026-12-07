@@ -383,7 +383,7 @@ test "L4 exit 0: sem view record lines frozen" {
     [
       "SEM|package|com.example.app", "SEM|versionCode|1", "SEM|versionName|1.0",
       "SEM|minSdk|21", "SEM|targetSdk|30", "SEM|label|MyApp", "SEM|activity|com.example.app.MainActivity",
-      "SEM|permission|android.permission.INTERNET",
+      "SEM|exported|activity:com.example.app.MainActivity", "SEM|permission|android.permission.INTERNET",
     ],
     msg="sem record lines byte-exact",
   )
@@ -694,6 +694,195 @@ test "L4 config selects value by device qualifiers" {
     rempty.out,
     ["EL|0||manifest", "AT|0|manifest||label|Fx Multidex"],
     msg="--config '' 等同默认",
+  )
+}
+
+///|
+/// 合成整型属性（`minSdkVersion` / `targetSdkVersion` 等，IntDec 型，无 raw_value）。
+fn e2e_int_attr(name : String, v : Int32) -> @axml.XmlAttribute {
+  {
+    ns: None,
+    name,
+    raw_value: None,
+    value_type: @axml.ValueType::IntDec,
+    res0: (0).to_byte(),
+    raw_data: v.reinterpret_as_uint(),
+    line: 1,
+  }
+}
+
+///|
+/// 合成布尔属性（`android:exported` 等，IntBoolean 型，无 raw_value）。
+fn e2e_bool_attr(name : String, v : Bool) -> @axml.XmlAttribute {
+  {
+    ns: None,
+    name,
+    raw_value: None,
+    value_type: @axml.ValueType::IntBoolean,
+    res0: (0).to_byte(),
+    raw_data: if v {
+      1U
+    } else {
+      0U
+    },
+    line: 1,
+  }
+}
+
+///|
+/// 引用型 label 清单文档：`application` 的 `android:label` 为 Reference（无 raw_value）。
+fn e2e_ref_label_doc() -> @axml.AxmlDoc {
+  let manifest = e2e_node(
+    "manifest",
+    [e2e_attr("package", "com.example.app")],
+    [1],
+  )
+  let application = e2e_node(
+    "application",
+    [e2e_ref_attr("label", 0x7f010000U)],
+    [],
+  )
+  {
+    pool: e2e_pool([
+      "manifest", "package", "com.example.app", "application", "label",
+    ]),
+    nodes: [manifest, application],
+    roots: [0],
+    resource_map: [],
+  }
+}
+
+///|
+/// 组件导出性清单文档：显式 true / 显式 false（带 intent-filter）/ 缺省 + intent-filter
+/// / 显式 false（无 intent-filter）四种组合。
+fn e2e_components_doc() -> @axml.AxmlDoc {
+  let manifest = e2e_node(
+    "manifest",
+    [e2e_attr("package", "com.example.app")],
+    [1, 8],
+  )
+  let application = e2e_node("application", [], [2, 3, 5, 7, 9])
+  let act_true = e2e_node(
+    "activity",
+    [e2e_attr("name", ".ExplicitTrue"), e2e_bool_attr("exported", true)],
+    [],
+  )
+  let act_false = e2e_node(
+    "activity",
+    [e2e_attr("name", ".ExplicitFalse"), e2e_bool_attr("exported", false)],
+    [4],
+  )
+  let act_false_filter = e2e_node("intent-filter", [], [])
+  let svc_default = e2e_node("service", [e2e_attr("name", ".DefaultService")], [
+    6,
+  ])
+  let svc_filter = e2e_node("intent-filter", [], [])
+  let rcv_false = e2e_node(
+    "receiver",
+    [
+      e2e_attr("name", ".ExplicitFalseReceiver"),
+      e2e_bool_attr("exported", false),
+    ],
+    [],
+  )
+  let uses_sdk = e2e_node(
+    "uses-sdk",
+    [e2e_int_attr("minSdkVersion", 21), e2e_int_attr("targetSdkVersion", 30)],
+    [],
+  )
+  let prv_default = e2e_node(
+    "provider",
+    [e2e_attr("name", ".DefaultProvider")],
+    [10],
+  )
+  let prv_filter = e2e_node("intent-filter", [], [])
+  {
+    pool: e2e_pool([
+      "manifest", "package", "com.example.app", "application", "activity", "service",
+      "receiver", "provider", "uses-sdk", "intent-filter", "name", "exported", "minSdkVersion",
+      "targetSdkVersion", ".ExplicitTrue", ".ExplicitFalse", ".DefaultService", ".ExplicitFalseReceiver",
+      ".DefaultProvider",
+    ]),
+    nodes: [
+      manifest, application, act_true, act_false, act_false_filter, svc_default,
+      svc_filter, rcv_false, uses_sdk, prv_default, prv_filter,
+    ],
+    roots: [0],
+    resource_map: [],
+  }
+}
+
+///|
+/// helper：stdout 行拼接（断言消息用）。
+fn join_out(r : @cli.CliResult) -> String {
+  let mut s = ""
+  let mut first = true
+  for l in r.out {
+    if !first {
+      s = s + " | "
+    }
+    first = false
+    s = s + l
+  }
+  s
+}
+
+///|
+/// L4：sem 视图不得漏掉引用型 label——无 `--resolve` 保留 `@0x%08x` 原值，
+/// `--resolve` 时与 tree 视图同源解析为可读值。
+test "L4 sem: reference label is never dropped" {
+  let input = @axml.encode(e2e_ref_label_doc())
+  let arsc = @axml.encode_arsc(e2e_res_table())
+  let plain = @cli.cli_run(
+    ["axml-cli", "dump", "x.axml", "--view", "sem"],
+    input,
+    None,
+  )
+  assert_eq(plain.code, 0, msg="sem exit 0 (err=\{join_err(plain)})")
+  assert_true(
+    plain.out.contains("SEM|label|@0x7f010000"),
+    msg="无 --resolve 时 label 保留引用原值（got \{join_out(plain)})",
+  )
+  let resolved = @cli.cli_run(
+    [
+      "axml-cli", "dump", "x.axml", "--view", "sem", "--resolve", "--arsc", "r.arsc",
+    ],
+    input,
+    Some(arsc),
+  )
+  assert_eq(
+    resolved.code,
+    0,
+    msg="sem resolve exit 0 (err=\{join_err(resolved)})",
+  )
+  assert_true(
+    resolved.out.contains("SEM|label|MyApp"),
+    msg="--resolve 时 sem label 解析为可读值（got \{join_out(resolved)})",
+  )
+}
+
+///|
+/// L4：sem 视图输出导出组件事实（显式 exported 优先，缺省按 intent-filter 默认）。
+test "L4 sem: exported components surfaced" {
+  let input = @axml.encode(e2e_components_doc())
+  let r = @cli.cli_run(
+    ["axml-cli", "dump", "x.axml", "--view", "sem"],
+    input,
+    None,
+  )
+  assert_eq(r.code, 0, msg="sem exit 0 (err=\{join_err(r)})")
+  let exported : Array[String] = []
+  for l in r.out {
+    if l.has_prefix("SEM|exported|") {
+      exported.push(l)
+    }
+  }
+  assert_eq(
+    exported,
+    [
+      "SEM|exported|activity:com.example.app.ExplicitTrue", "SEM|exported|service:com.example.app.DefaultService",
+    ],
+    msg="显式 true 与缺省 + intent-filter 判为导出；显式 false 一律不导出；provider 缺省按 targetSdk>=17 判为不导出",
   )
 }
 
